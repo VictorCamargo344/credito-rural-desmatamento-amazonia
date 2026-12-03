@@ -6,17 +6,51 @@ con <- DBI::dbConnect(
   billing = Sys.getenv("GCP_PROJECT")
 )
 
-# Consulta de contagem de municípios
-sql_contagem <- "
-SELECT COUNT(*) AS total_municipios
+# Consulta dos municípios da Amazônia Legal
+sql_municipios <- "
+SELECT
+  id_municipio,
+  nome,
+  sigla_uf
 FROM `basedosdados.br_bd_diretorios_brasil.municipio`
 WHERE amazonia_legal = 1
 "
 
-# Executando a consulta
-resultado_contagem <- DBI::dbGetQuery(con, sql_contagem)
+municipios_amazonia <- DBI::dbGetQuery(con, sql_municipios)
 
-# Exibindo o resultado
-print(resultado_contagem)
+# Conferência dos dados 
+stopifnot(
+  nrow(municipios_amazonia) == 773,
+  dplyr::n_distinct(municipios_amazonia$id_municipio) == 773
+)
+
+# Salvamento dos dados
+
+saveRDS(
+  municipios_amazonia,
+  "data/processed/municipios_amazonia.rds"
+)
 
 DBI::dbDisconnect(con)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
