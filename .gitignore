@@ -40,9 +40,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -53,3 +50,10 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Dados
+data/raw/*
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
