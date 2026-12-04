@@ -226,3 +226,55 @@ GROUP BY
   p.ano
 ORDER BY
   p.ano;
+  
+
+-- 20. Empreendimento: unicidade da chave id_empreendimento
+-- Resultado: 3.319 linhas e 3.319 ids distintos (chave única; a junção com operacao não duplica crédito)
+SELECT
+  COUNT(*) AS n_linhas,
+  COUNT(DISTINCT id_empreendimento) AS n_ids_distintos
+FROM `basedosdados.br_bcb_sicor.empreendimento`;
+
+
+-- 21. Empreendimento: categorias de finalidade e atividade no catálogo
+-- Resultado: 4 finalidades (Comercialização, Custeio, Industrialização, Investimento)
+-- x 2 atividades (Agrícola, Pecuário(a)); 1 empreendimento com finalidade e atividade nulas
+SELECT
+  COUNT(*) AS n,
+  finalidade,
+  atividade
+FROM `basedosdados.br_bcb_sicor.empreendimento`
+GROUP BY
+  finalidade,
+  atividade
+ORDER BY
+  finalidade,
+  atividade;
+
+
+-- 22. Dicionário: códigos da categoria do emitente (porte do produtor)
+-- Resultado: 2222 Pequeno, 3333 Médio, 4444 Grande Produtor Rural (2013 em diante);
+-- 5555 Todas as categorias (2012-2013); 7777 e 8888 Repasse a cooperativa singular/central (2013-2018)
+SELECT *
+FROM `basedosdados.br_bcb_sicor.dicionario`
+WHERE nome_coluna = 'id_categoria_emitente';
+
+
+
+-- 23. Instituição financeira: unicidade da chave cnpj_basico
+-- Resultado: 652 linhas e 652 CNPJs distintos (chave única; a junção com operacao não duplica crédito)
+SELECT
+  COUNT(*) AS n_linhas,
+  COUNT(DISTINCT cnpj_basico) AS n_cnpj_distintos
+FROM `basedosdados.br_bcb_sicor.instituicao_financeira`;
+
+
+-- 24. Instituição financeira: segmentos
+-- Resultado: Cooperativa de crédito 567, Banco privado 45, sem segmento 16, Banco de desenvolvimento 10,
+-- Banco público 8, Sociedade de crédito 4, Banco cooperativo 2 (contagem de instituições, não de crédito)
+SELECT
+  COUNT(*) AS n,
+  segmento
+FROM `basedosdados.br_bcb_sicor.instituicao_financeira`
+GROUP BY segmento
+ORDER BY n DESC;
