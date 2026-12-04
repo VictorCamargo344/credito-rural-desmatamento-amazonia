@@ -72,6 +72,12 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Tipo de instituição: a partir do `segmento` da tabela `instituicao_financeira`, em 4 grupos: banco público; banco privado; cooperativa (cooperativa de crédito + banco cooperativo, mesmo modelo); outros (banco de desenvolvimento e sociedade de crédito, com poucas operações no universo).
 - Cobertura das categorias (04/12, valor do crédito em 2013–2023): sem finalidade 0%; porte não classificado 0,16%; instituição "Outros" 0,19%. Todas as instituições do universo têm segmento.
 
+### Resultados (script 06)
+- Valores em reais são nominais (sem correção pela inflação). As parcelas não são afetadas, pois dividem valores do mesmo ano; o crescimento do volume de crédito entre 2013 e 2023 inclui a inflação do período. No paper, volumes citados como "valores nominais".
+- Crédito total do universo em 2013–2023: R$ 192,6 bilhões (nominais). Verificado em 04/12: o mesmo total nas tabelas de evolução, finalidade, porte, instituição e atividade, e a participação soma 1 em cada quebra.
+- Tabelas em `outputs/`: parcela exposta geral com sensibilidade (P50, P75, P90), evolução anual, e quebras por finalidade, porte, tipo de instituição e atividade.
+- Gráficos em `outputs/`: evolução anual (parcelas exposta relativa e absoluta, e proporção de município-ano expostos como referência); parcela exposta por tipo de instituição e por porte (medida relativa, com a parcela do crédito total como referência). Nos gráficos de barras, "Outros" e "Não classificado" ficam de fora por somarem 0,2% do crédito cada.
+
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).

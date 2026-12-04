@@ -177,3 +177,102 @@ write.csv(
   row.names = FALSE
 )
 
+# Gráfico 1: evolução anual da parcela exposta (limiar P75)
+# a linha tracejada é a proporção de município-ano expostos na medida relativa:
+# a referência para avaliar se o crédito está concentrado nos municípios expostos
+
+grafico_evolucao <- ggplot2::ggplot(tabela_evolucao, ggplot2::aes(x = ano)) +
+  ggplot2::geom_line(ggplot2::aes(y = parcela_rel, colour = "Crédito exposto: medida relativa"), linewidth = 1) +
+  ggplot2::geom_line(ggplot2::aes(y = parcela_abs, colour = "Crédito exposto: medida absoluta"), linewidth = 1) +
+  ggplot2::geom_line(
+    ggplot2::aes(y = prop_municipios_rel, colour = "Município-ano expostos: medida relativa"),
+    linetype = "dashed"
+  ) +
+  ggplot2::scale_y_continuous(labels = scales::percent, limits = c(0, 0.6)) +
+  ggplot2::scale_x_continuous(breaks = 2013:2023) +
+  ggplot2::scale_colour_manual(
+    values = c(
+      "Crédito exposto: medida relativa" = "#1b7837",
+      "Município-ano expostos: medida relativa" = "#1b7837",
+      "Crédito exposto: medida absoluta" = "#984ea3"
+    )
+  ) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Parcela",
+    colour = NULL,
+    title = "Parcela do crédito rural com recursos públicos em municípios expostos",
+    subtitle = "Amazônia Legal, 2013–2023. Exposto: desmatamento médio de 3 anos acima do P75"
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+
+grafico_evolucao
+
+ggplot2::ggsave(
+  "outputs/grafico_evolucao.png",
+  grafico_evolucao,
+  width = 8, height = 5, dpi = 300
+)
+
+# Gráfico 2: parcela exposta por tipo de instituição (medida relativa, limiar P75)
+# a linha tracejada é a parcela exposta do crédito total, como referência
+# "Outros" fica de fora por representar 0,2% do crédito
+
+parcela_geral_rel <- tabela_parcela_exposta$relativa[tabela_parcela_exposta$limiar == "P75"]
+
+grafico_instituicao <- tabela_instituicao |>
+  dplyr::filter(tipo_instituicao != "Outros") |>
+  ggplot2::ggplot(ggplot2::aes(
+    x = reorder(tipo_instituicao, -parcela_rel),
+    y = parcela_rel
+  )) +
+  ggplot2::geom_col(fill = "#1b7837") +
+  ggplot2::geom_hline(yintercept = parcela_geral_rel, linetype = "dashed") +
+  ggplot2::scale_y_continuous(labels = scales::percent, limits = c(0, 0.4)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Parcela do crédito exposta",
+    title = "Parcela exposta por tipo de instituição financeira",
+    subtitle = "Medida relativa, limiar P75, 2013–2023. Linha tracejada: parcela exposta do crédito total",
+    caption = "Exclui \"Outros\" (banco de desenvolvimento e sociedades de crédito; 0,2% do crédito)."
+  ) +
+  ggplot2::theme_minimal()
+
+grafico_instituicao
+
+ggplot2::ggsave(
+  "outputs/grafico_instituicao.png",
+  grafico_instituicao,
+  width = 7, height = 5, dpi = 300
+)
+
+# Gráfico 3: parcela exposta por porte do produtor (medida relativa, limiar P75)
+# a linha tracejada é a parcela exposta do crédito total, como referência
+# "Não classificado" fica de fora por representar 0,2% do crédito
+
+grafico_porte <- tabela_porte |>
+  dplyr::filter(porte != "Não classificado") |>
+  ggplot2::ggplot(ggplot2::aes(
+    x = reorder(porte, -parcela_rel),
+    y = parcela_rel
+  )) +
+  ggplot2::geom_col(fill = "#1b7837") +
+  ggplot2::geom_hline(yintercept = parcela_geral_rel, linetype = "dashed") +
+  ggplot2::scale_y_continuous(labels = scales::percent, limits = c(0, 0.4)) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Parcela do crédito exposta",
+    title = "Parcela exposta por porte do produtor",
+    subtitle = "Medida relativa, limiar P75, 2013–2023. Linha tracejada: parcela exposta do crédito total",
+    caption = "Exclui \"Não classificado\" (repasses a cooperativas e categoria genérica; 0,2% do crédito)."
+  ) +
+  ggplot2::theme_minimal()
+
+grafico_porte
+
+ggplot2::ggsave(
+  "outputs/grafico_porte.png",
+  grafico_porte,
+  width = 7, height = 5, dpi = 300
+)
