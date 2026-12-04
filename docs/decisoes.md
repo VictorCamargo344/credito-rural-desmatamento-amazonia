@@ -95,6 +95,16 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
   5. Agregação municipal: a medida deste estudo identifica onde o crédito foi, não quem o recebeu. Mede presença do crédito em territórios de desmatamento intenso, não financiamento a desmatadores.
 - Leitura: as abordagens são complementares. A da CPI responde quanto crédito foi para propriedades que desmataram; a deste estudo, quanto crédito se concentra nos territórios de desmatamento mais intenso, com série longa (2013–2023), dados abertos e sem cruzamento geoespacial no nível do imóvel.
 
+### Estimação em painel (script 07)
+- Objetivo: ir além da descrição, como pede a trilha Pesquisa, medindo se, dentro de um mesmo município, anos de desmatamento mais intenso estão associados a mais crédito. Interpretação como associação condicional, não como efeito causal.
+- Especificação principal: log(1 + crédito) = β × desmatamento relativo de 3 anos (em pontos percentuais da área do município) + efeito fixo de município + efeito fixo de ano; erros-padrão agrupados por município (`fixest::feols`). Efeito fixo de município controla características fixas (tamanho, solo, vocação agrícola); efeito fixo de ano controla choques comuns (Selic, Plano Safra, preços de commodities); o agrupamento corrige a dependência entre anos de um mesmo município.
+- Robustez 1 (zeros): PPML com o crédito em nível (`fixest::fepois`), que incorpora os 353 município-ano com crédito zero sem o log(1 + x).
+- Robustez 2 (ordem temporal): desmatamento da janela anterior (t−3 a t−1), anterior ao crédito do ano t; 2013 sai da estimação (7.720 observações).
+- Resultados (04/12): principal β = 0,299 (EP 0,068), +34,8% de crédito por +1 p.p. de área desmatada por ano (IC 95%: +17,9% a +54,1%); PPML β = 0,235 (EP 0,067), +26,5%; defasado β = 0,245 (EP 0,058), +27,7%. Todos significativos a 0,1%. Em termos de distribuição, passar do 1º ao 3º quartil do desmatamento relativo (0,44 p.p.) corresponde a cerca de +14% de crédito no modelo principal.
+- Leitura: a associação positiva entre desmatamento e crédito aparece dentro dos municípios ao longo do tempo, não só entre municípios; é robusta à forma de tratar os zeros e à defasagem do desmatamento.
+- Limites (vão para o paper): o coeficiente não é causal, por (1) causalidade reversa entre crédito e abertura de área; (2) fatores que variam no tempo dentro do município e não são controlados (preços locais, fiscalização, infraestrutura); (3) agregação municipal, que não informa sobre propriedades individuais. Não há fonte de variação exógena, como a Resolução CMN 3.545/2008 usada na literatura citada no case.
+- Reprodutibilidade: desativada a restauração automática do `.RData` no RStudio e removido o arquivo `.RData` do projeto, para que os scripts não dependam de objetos de sessões anteriores.
+
 ### Pendências
 - Recapitular todo o trabalho, incluindo o confronto com a CPI, na véspera da apresentação.
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
