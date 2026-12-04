@@ -25,6 +25,12 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - MDCR (BCB): traz crédito agregado por município, mas, pelos recursos listados no portal de dados abertos, os recortes por instituição financeira e por programa não descem ao nível municipal. Por isso não foi usada como base principal.
 - Cobertura preliminar: em 2020, no Brasil, 80,8% das linhas da `operacao` encontram par no complemento (1.554.645 de 1.924.778). Falta medir por valor e restrito à Amazônia Legal.
 
+### Base de crédito município-ano
+- Agregação: soma de `valor_parcela_credito` e contagem de `id_referencia_bacen` distintos por município e ano, filtrando a Amazônia Legal por junção com `br_bd_diretorios_brasil.municipio`.
+- Resultado da consulta (03/12): 8.139 linhas de município-ano em 2013–2023, de 8.503 possíveis (773 × 11). As 364 combinações ausentes são municípios sem nenhuma operação com recurso público naquele ano. Em 2020: 727 de 773 municípios com crédito.
+- Os municípios sem operação num ano entram na base com valor zero, e não como ausentes: "não recebeu crédito" é informação, e excluí-los alteraria as parcelas de exposição.
+- A contagem de contratos distintos é feita dentro de cada município: um contrato com ordens em municípios diferentes conta uma vez em cada um.
+
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).

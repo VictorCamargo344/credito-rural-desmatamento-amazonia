@@ -107,3 +107,60 @@ SELECT partition_id, total_rows
 FROM `basedosdados.br_bcb_sicor.INFORMATION_SCHEMA.PARTITIONS`
 WHERE table_name = 'recurso_publico_complemento_operacao'
 ORDER BY partition_id;
+
+-- 13. Crédito por município, 2020 (Brasil, antes do filtro da Amazônia Legal)
+SELECT
+  c.id_municipio,
+  SUM(o.valor_parcela_credito) AS valor_total,
+  COUNT(DISTINCT o.id_referencia_bacen) AS n_contratos
+FROM `basedosdados.br_bcb_sicor.operacao` AS o
+INNER JOIN `basedosdados.br_bcb_sicor.recurso_publico_complemento_operacao` AS c
+  ON o.id_referencia_bacen = c.id_referencia_bacen
+  AND o.numero_ordem = c.numero_ordem
+WHERE o.ano_emissao = 2020
+  AND c.ano_emissao = 2020
+GROUP BY c.id_municipio
+ORDER BY valor_total DESC;
+
+
+-- 14. Crédito por município da Amazônia Legal, 2020
+-- Resultado: 727 municípios com ao menos uma operação (de 773)
+SELECT
+  c.id_municipio,
+  SUM(o.valor_parcela_credito) AS valor_total,
+  COUNT(DISTINCT o.id_referencia_bacen) AS n_contratos
+FROM `basedosdados.br_bcb_sicor.operacao` AS o
+INNER JOIN `basedosdados.br_bcb_sicor.recurso_publico_complemento_operacao` AS c
+  ON o.id_referencia_bacen = c.id_referencia_bacen
+  AND o.numero_ordem = c.numero_ordem
+INNER JOIN `basedosdados.br_bd_diretorios_brasil.municipio` AS m
+  ON c.id_municipio = m.id_municipio
+WHERE o.ano_emissao = 2020
+  AND c.ano_emissao = 2020
+  AND m.amazonia_legal = 1
+GROUP BY c.id_municipio
+ORDER BY valor_total DESC;
+
+
+-- 15. Crédito por município-ano da Amazônia Legal, 2013-2023 (base do script 02)
+-- Resultado: 8.139 linhas de município-ano (máximo possível: 773 x 11 = 8.503)
+SELECT
+  o.ano_emissao AS ano,
+  c.id_municipio,
+  SUM(o.valor_parcela_credito) AS valor_total,
+  COUNT(DISTINCT o.id_referencia_bacen) AS n_contratos
+FROM `basedosdados.br_bcb_sicor.operacao` AS o
+INNER JOIN `basedosdados.br_bcb_sicor.recurso_publico_complemento_operacao` AS c
+  ON o.id_referencia_bacen = c.id_referencia_bacen
+  AND o.numero_ordem = c.numero_ordem
+INNER JOIN `basedosdados.br_bd_diretorios_brasil.municipio` AS m
+  ON c.id_municipio = m.id_municipio
+WHERE o.ano_emissao BETWEEN 2013 AND 2023
+  AND c.ano_emissao BETWEEN 2013 AND 2023
+  AND m.amazonia_legal = 1
+GROUP BY
+  ano,
+  c.id_municipio
+ORDER BY
+  ano,
+  c.id_municipio;
