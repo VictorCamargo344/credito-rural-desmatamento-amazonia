@@ -74,3 +74,36 @@ FROM `basedosdados.br_bcb_sicor.operacao`
 WHERE ano_emissao = 2020
   AND id_referencia_bacen IN ('509617784', '509617797', '509617836', '509617837', '509617841')
 ORDER BY id_referencia_bacen, numero_ordem;
+
+
+-- 9. Linhas visíveis por ano: operacao (2013-2026)
+-- Resultado: soma 2013-2023 = 23.334.339; soma total visível = 29.044.979 (tabela armazena 30.249.738)
+SELECT ano_emissao, COUNT(*) AS n_linhas
+FROM `basedosdados.br_bcb_sicor.operacao`
+GROUP BY ano_emissao
+ORDER BY ano_emissao;
+
+
+-- 10. Linhas armazenadas por partição: operacao
+-- Resultado: 2013-2025 iguais à consulta 9; __UNPARTITIONED__ = 2.144.116 (939.357 visíveis em 2026)
+SELECT partition_id, total_rows
+FROM `basedosdados.br_bcb_sicor.INFORMATION_SCHEMA.PARTITIONS`
+WHERE table_name = 'operacao'
+ORDER BY partition_id;
+
+
+-- 11. Linhas visíveis por ano: complemento (2013-2026)
+-- Resultado: soma 2013-2023 = 18.811.339; soma total visível = 23.534.643 (tabela armazena 24.576.404)
+SELECT ano_emissao, COUNT(*) AS n_linhas
+FROM `basedosdados.br_bcb_sicor.recurso_publico_complemento_operacao`
+GROUP BY ano_emissao
+ORDER BY ano_emissao;
+
+
+-- 12. Linhas armazenadas por partição: complemento
+-- Resultado: 2013-2025 iguais à consulta 11; __UNPARTITIONED__ = 1.812.625 (787.820 visíveis em 2026);
+-- __NULL__ = 16.956 (invisíveis, sem ano)
+SELECT partition_id, total_rows
+FROM `basedosdados.br_bcb_sicor.INFORMATION_SCHEMA.PARTITIONS`
+WHERE table_name = 'recurso_publico_complemento_operacao'
+ORDER BY partition_id;

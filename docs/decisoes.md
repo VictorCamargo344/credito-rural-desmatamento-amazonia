@@ -18,6 +18,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Junção entre `operacao` e o complemento pelo par `id_referencia_bacen` + `numero_ordem`.
 - As tabelas `recurso_publico_mutuario` e `recurso_publico_propriedade` contêm CPF/CNPJ. Essas colunas não são usadas: a análise é municipal e não requer dados pessoais.
 - Verificado em 03/12: o par `id_referencia_bacen` + `numero_ordem` é único nas duas tabelas em 2013–2023 (`operacao`: 23.334.339 linhas e pares distintos; complemento: 18.811.339 linhas e pares distintos). Em 2020, todas as 1.554.645 linhas do complemento encontram par na `operacao` (junção um para um).
+- Verificado em 03/12: as tabelas do Sicor têm restrição de acesso por linha, mas ela não afeta 2013–2023. Comparando a contagem por ano com as linhas armazenadas por partição (`INFORMATION_SCHEMA.PARTITIONS`), os números batem em todos os anos de 2013 a 2025, nas duas tabelas. As linhas restritas estão em 2026 ou além, com uma exceção: 16.956 linhas do complemento sem `ano_emissao` (partição `__NULL__`), que não podem ser atribuídas a um ano. Mesmo no pior caso, seriam 0,09% das linhas do complemento em 2013–2023, efeito desprezível.
 
 ### Universo de crédito
 - Universo: crédito rural com recursos públicos ou controlados, 2013–2023. Entre as tabelas do Sicor na Base dos Dados, o município da operação aparece apenas em `recurso_publico_complemento_operacao`. Verificado em 03/12: `operacao`, `liberacao`, `saldo`, `recurso_publico_mutuario`, `recurso_publico_propriedade` e `recurso_publico_gleba` não têm coluna de município.
@@ -26,6 +27,5 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
-- O BigQuery avisa que as tabelas do Sicor podem ter restrição de acesso por linha. Verificar se faltam linhas dentro de 2013–2023 (contagem por ano).
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
