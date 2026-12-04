@@ -166,7 +166,7 @@ ORDER BY
   c.id_municipio;
   
   
-  -- 16. Prodes: série de um município (Porto Velho), para entender a coluna desmatado
+-- 16. Prodes: série de um município (Porto Velho), para entender a coluna desmatado
 -- Resultado: desmatado só cresce (estoque acumulado); as quatro categorias somam area_total
 SELECT
   ano,
@@ -278,3 +278,23 @@ SELECT
 FROM `basedosdados.br_bcb_sicor.instituicao_financeira`
 GROUP BY segmento
 ORDER BY n DESC;
+
+
+-- 25. Total de crédito de 2020 após as junções com as tabelas de códigos
+-- Resultado: R$ 17.646.244.724, igual ao total de 2020 da base do script 02
+-- (os LEFT JOIN com empreendimento e instituicao_financeira não perdem nem duplicam crédito)
+SELECT
+  SUM(o.valor_parcela_credito) AS valor_total
+FROM `basedosdados.br_bcb_sicor.operacao` AS o
+INNER JOIN `basedosdados.br_bcb_sicor.recurso_publico_complemento_operacao` AS c
+  ON o.id_referencia_bacen = c.id_referencia_bacen
+  AND o.numero_ordem = c.numero_ordem
+INNER JOIN `basedosdados.br_bd_diretorios_brasil.municipio` AS m
+  ON c.id_municipio = m.id_municipio
+LEFT JOIN `basedosdados.br_bcb_sicor.empreendimento` AS e
+  ON o.id_empreendimento = e.id_empreendimento
+LEFT JOIN `basedosdados.br_bcb_sicor.instituicao_financeira` AS i
+  ON o.cnpj_basico_instituicao_financeira = i.cnpj_basico
+WHERE o.ano_emissao = 2020
+  AND c.ano_emissao = 2020
+  AND m.amazonia_legal = 1;

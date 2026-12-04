@@ -46,7 +46,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Verificado em 04/12 (Cerrado, Amazônia Legal, 2010–2023): o estoque desmatado cresce todo ano, e a série é anual em 2013–2023. Em 2011 e 2012 o incremento é idêntico (3.760,2 km²), sinal de mapeamento bienal antes de 2013, com o desmatamento do biênio dividido igualmente.
 
 ### Base de desmatamento município-ano
-- Script 03: soma dos biomas por município-ano, incremento anual calculado com `lag()` dentro de cada município, após ordenar por ano. Verificado em 04/12: 772 municípios presentes nos 11 anos, nenhum incremento ausente ou negativo; Porto Velho em 2020 = 449,6 km², igual ao cálculo manual.
+- Script 03: soma dos biomas por município-ano, incremento anual calculado com `lag()` dentro de cada município, após ordenar por ano; média dos últimos 3 anos calculada com `lag()` de 1 e 2 anos. Consulta a partir de 2010 para permitir a média de 2013. Verificado em 04/12: 772 municípios presentes nos 11 anos, nenhum incremento ou média ausente, nenhum incremento negativo; Porto Velho em 2020 = 449,6 km² e média de 2015 = 270,8 km², iguais aos cálculos manuais.
 - Distribuição do desmatamento anual (município-ano, 2013–2023): 88,7% dos município-ano têm desmatamento maior que zero. Absoluto: mediana 4,1 km²; P75 16,9; P90 40,6; P99 194,1. Relativo à área do município: mediana 0,16% ao ano; P75 0,48%; P90 1,0%; P99 2,2%.
 
 ### Definição de exposição
@@ -59,8 +59,20 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Sensibilidade: parcela exposta também calculada com os limiares P50 e P90, em tabela de apêndice.
 - O limiar é relativo aos próprios municípios da Amazônia Legal: mede crédito para os municípios que mais desmatam na região, não desmatamento ilegal ou acima de um padrão externo, que não existe em nível municipal.
 
+### Base analítica (script 04)
+- Junção de crédito e desmatamento por município-ano (8.492 linhas), medida relativa (`desmatamento_rel_3a` = média de 3 anos ÷ área do município) e marcação de exposição nas duas medidas.
+- Limiares calculados em 04/12: relativo = 0,48% da área por ano (0,004835); absoluto = 17,0 km² por ano (16,97). Verificado: cerca de 25% dos município-ano ficam acima de cada limiar.
+- Resultado preliminar (04/12, 2013–2023): parcela do crédito exposta de 28,8% pela medida relativa e 47,6% pela medida absoluta.
+
+### Quebras do crédito (script 05)
+- Uma única consulta traz o crédito por município, ano, finalidade, atividade, porte e segmento da instituição (76.153 linhas em 2013–2023).
+- Tabelas de códigos juntadas com `LEFT JOIN`, para que operações sem correspondência no catálogo sejam mantidas com a categoria vazia, em vez de descartadas. Verificado em 04/12: as chaves são únicas (`empreendimento`: 3.319 linhas e ids distintos; `instituicao_financeira`: 652 linhas e CNPJs distintos), e o total de crédito de 2020 é o mesmo antes e depois das junções (R$ 17.646.244.724).
+- Finalidade e atividade: da tabela `empreendimento`. São 4 finalidades (custeio, investimento, comercialização, industrialização) e 2 atividades (agrícola, pecuária).
+- Porte: código `id_categoria_emitente`, traduzido pelo `dicionario`: 2222 pequeno, 3333 médio, 4444 grande produtor. Os códigos 5555 (todas as categorias, 2012–2013), 7777 e 8888 (repasse a cooperativa singular e central, 2013–2018) não têm porte e formam a categoria "Não classificado".
+- Tipo de instituição: a partir do `segmento` da tabela `instituicao_financeira`, em 4 grupos: banco público; banco privado; cooperativa (cooperativa de crédito + banco cooperativo, mesmo modelo); outros (banco de desenvolvimento e sociedade de crédito, com poucas operações no universo).
+- Cobertura das categorias (04/12, valor do crédito em 2013–2023): sem finalidade 0%; porte não classificado 0,16%; instituição "Outros" 0,19%. Todas as instituições do universo têm segmento.
+
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
-- Ajustar o script 03 para começar em 2010 e calcular a média de 3 anos.
