@@ -36,18 +36,31 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 ### Prodes: estrutura da tabela
 - Tabela `br_inpe_prodes.municipio_bioma`: 156.864 linhas, 10,5 MB, não particionada, a partir de 2000. Uma linha por município, bioma e ano. Colunas de área: `area_total`, `desmatado`, `vegetacao_natural`, `nao_vegetacao_natural` e `hidrografia`.
 - Verificado em 04/12 (Porto Velho, 1100205, 2000–2023): `desmatado` é o estoque acumulado, não o desmatamento do ano. Ele só cresce entre anos; as quatro categorias somam a `area_total`; e `desmatado` + `vegetacao_natural` é constante (32.905,2 em 2000 e em 2023), ou seja, cada área desmatada sai da vegetação natural.
-- Consequência: o desmatamento anual (incremento) é calculado como a diferença do `desmatado` entre anos consecutivos. Exemplo: Porto Velho em 2020, 10.893,5 − 10.443,9 = 449,6 km². Como a série começa em 2000, o incremento de 2013 pode ser calculado.
+- Consequência: o desmatamento anual (incremento) é calculado como a diferença do `desmatado` entre anos consecutivos. Exemplo: Porto Velho em 2020, 10.893,5 − 10.443,9 = 449,6 km².
 - Unidade: km². Verificado em 04/12: a soma de `area_total` dos municípios da Amazônia Legal em 2023 é cerca de 5,03 milhões, compatível com a área oficial da Amazônia Legal (5.014.107,875 km², IBGE); a pequena diferença vem dos municípios do Maranhão contados integralmente.
 - Malha municipal: o Prodes usa a malha anterior à criação de Boa Esperança do Norte (o código 5101837 não aparece na tabela). Crédito e desmatamento do território estão nos mesmos municípios de origem; as bases são coerentes.
-- O ano do Prodes vai de agosto do ano anterior a julho do ano de referência; o crédito está em ano civil.
 
 ### Desmatamento: biomas
 - Em 2023, os municípios da Amazônia Legal se distribuem em Amazônia (556 municípios), Cerrado (332) e Pantanal (13). Como a soma (901) supera os 772 municípios, cerca de 130 municípios têm área em mais de um bioma.
 - Decisão: o desmatamento do município é a soma de todos os biomas presentes nele. Justificativa: a unidade de análise é o município e o crédito não tem bioma; a CPI também cruza o Prodes em todos os biomas. Restringir ao bioma Amazônia zeraria, por definição, o desmatamento dos municípios só de Cerrado ou Pantanal. Ressalva para as limitações: no Cerrado, o Código Florestal permite desmatar uma fração maior da propriedade, e o Prodes não distingue desmatamento legal de ilegal. A restrição ao bioma Amazônia pode entrar como teste de robustez.
-- Verificado em 04/12 (Cerrado, Amazônia Legal, 2010–2023): o estoque desmatado cresce todo ano, e a série é anual em 2013–2023. Em 2011 e 2012 o incremento é idêntico (3.760,2 km²), sinal de mapeamento bienal antes de 2013, com o desmatamento do biênio dividido igualmente. Impacto: nenhum para o incremento de 2013 em diante; se a definição de "desmatamento recente" usar janela de vários anos, as janelas que incluem 2011 ou 2012 usam, no Cerrado, valores médios do biênio.
+- Verificado em 04/12 (Cerrado, Amazônia Legal, 2010–2023): o estoque desmatado cresce todo ano, e a série é anual em 2013–2023. Em 2011 e 2012 o incremento é idêntico (3.760,2 km²), sinal de mapeamento bienal antes de 2013, com o desmatamento do biênio dividido igualmente.
+
+### Base de desmatamento município-ano
+- Script 03: soma dos biomas por município-ano, incremento anual calculado com `lag()` dentro de cada município, após ordenar por ano. Verificado em 04/12: 772 municípios presentes nos 11 anos, nenhum incremento ausente ou negativo; Porto Velho em 2020 = 449,6 km², igual ao cálculo manual.
+- Distribuição do desmatamento anual (município-ano, 2013–2023): 88,7% dos município-ano têm desmatamento maior que zero. Absoluto: mediana 4,1 km²; P75 16,9; P90 40,6; P99 194,1. Relativo à área do município: mediana 0,16% ao ano; P75 0,48%; P90 1,0%; P99 2,2%.
+
+### Definição de exposição
+- Um município-ano é "exposto" quando tem desmatamento recente acima do limiar; a parcela exposta é o crédito contratado em municípios expostos dividido pelo crédito total.
+- Por que é necessário um limiar: como 88,7% dos município-ano têm algum desmatamento, a regra "desmatamento maior que zero" marcaria quase todos como expostos e não discriminaria.
+- Medida principal: desmatamento relativo à área do município (% da área por ano), que mede a intensidade e não favorece municípios grandes. Medida alternativa: desmatamento absoluto (km² por ano). A comparação entre as duas mostra se o crédito exposto está em municípios grandes que desmatam muito em km² ou em municípios onde o desmatamento pesa mais no território.
+- Janela: média anual dos anos Prodes t−2, t−1 e t para o crédito do ano civil t. Justificativa: capta o padrão recente do município e é menos sensível a anos atípicos; a média mantém a escala "por ano". O ano Prodes t vai de agosto de t−1 a julho de t; a janela cobre, portanto, de agosto de t−3 a julho de t. Exige dados do Prodes a partir de 2010. Limitação: no Cerrado, 2011 e 2012 são a média do biênio, o que afeta as janelas de 2013 e 2014.
+- Limiar: percentil 75 da distribuição da medida (média de 3 anos), calculado uma única vez com todos os município-ano de 2013–2023 e aplicado como régua fixa a todo o período. Não é recalculado ano a ano, o que forçaria 25% de expostos em cada ano e apagaria a evolução no tempo. Com a régua fixa, a proporção de expostos varia entre anos e entre municípios; 25% é apenas a média do período.
+- Leitura: como cerca de 25% dos município-ano são expostos por construção, uma parcela de crédito exposto acima de 25% indica crédito concentrado nos municípios que mais desmatam; abaixo, sub-representado.
+- Sensibilidade: parcela exposta também calculada com os limiares P50 e P90, em tabela de apêndice.
+- O limiar é relativo aos próprios municípios da Amazônia Legal: mede crédito para os municípios que mais desmatam na região, não desmatamento ilegal ou acima de um padrão externo, que não existe em nível municipal.
 
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
-- Prodes: decidir como alinhar o ano Prodes (agosto–julho) com o ano civil do crédito.
+- Ajustar o script 03 para começar em 2010 e calcular a média de 3 anos.
