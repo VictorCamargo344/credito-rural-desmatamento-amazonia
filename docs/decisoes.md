@@ -1,10 +1,31 @@
-\# Registro de decisões e observações
+# Registro de decisões e observações
 
+As consultas que sustentam as verificações estão em `docs/consultas_verificacao.sql`.
 
+## 03/12/2026
 
-\## 03/12/2026
+### Municípios
+- Amazônia Legal: 773 municípios (IBGE 2024), via coluna `amazonia_legal` da tabela `br_bd_diretorios_brasil.municipio`.
+- Inclui município criado recentemente em Mato Grosso: Boa Esperança do Norte (MT), código 5101837. Ausente da lista IBGE de 2022 (MT com 141 municípios), presente na de 2024 (MT com 142). Não existe em boa parte do painel 2013–2023; tratamento ainda a definir.
+- Maranhão: 21 municípios parcialmente na Amazônia Legal; seguida a convenção do IBGE de considerá-los integralmente. Vai para limitações.
 
-\- Amazônia Legal: 773 municípios (IBGE 2024), via coluna `amazonia\_legal` da tabela `br\_bd\_diretorios\_brasil.municipio`. Inclui município criado após 2013 no Mato Grosso (Boa Esperança do Norte (MT), código 5101837). Ainda precisa definir como será tratado no painel
+### Sicor: estrutura das tabelas
+- A tabela `operacao` possui 30,2 milhões de linhas, 6,4 GB e é particionada por `ano_emissao` (2013–2026).
+- A mesma operação (`id_referencia_bacen`) pode ocupar diversas linhas (ordens, `numero_ordem`). Contratos são contados como valores distintos de `id_referencia_bacen`.
+- Verificado em 03/12 (amostra de 5 contratos com várias ordens, 2020): cada ordem é um item com `id_empreendimento` e `valor_parcela_credito` próprios. O valor da operação é a soma das ordens; somar `valor_parcela_credito` não duplica valores. Consequência: um contrato pode ter ordens com finalidades diferentes, então a contagem de contratos por finalidade pode somar mais que o total de contratos. Validação definitiva: comparar o total anual calculado com o total publicado pelo BCB.
+- A tabela `operacao` não tem município, só UF (`sigla_uf`).
+- O município (`id_municipio`, 7 dígitos) está em `recurso_publico_complemento_operacao` (24,6 milhões de linhas), que cobre essencialmente as operações com fontes públicas/controladas. Segundo a descrição da tabela na Base dos Dados, são as fontes com `indicador_recurso_publico = 1` em `fonte_recurso`, e operações com recursos livres têm cobertura inferior a 2%, por desenho da fonte.
+- Junção entre `operacao` e o complemento pelo par `id_referencia_bacen` + `numero_ordem`.
+- As tabelas `recurso_publico_mutuario` e `recurso_publico_propriedade` contêm CPF/CNPJ. Essas colunas não são usadas: a análise é municipal e não requer dados pessoais.
+- Verificado em 03/12: o par `id_referencia_bacen` + `numero_ordem` é único nas duas tabelas em 2013–2023 (`operacao`: 23.334.339 linhas e pares distintos; complemento: 18.811.339 linhas e pares distintos). Em 2020, todas as 1.554.645 linhas do complemento encontram par na `operacao` (junção um para um).
 
-\- Maranhão: 21 municípios parcialmente na Amazônia Legal; seguida a convenção do IBGE de considerá-los integralmente. Vai para limitações.
+### Universo de crédito
+- Universo: crédito rural com recursos públicos ou controlados, 2013–2023. Entre as tabelas do Sicor na Base dos Dados, o município da operação aparece apenas em `recurso_publico_complemento_operacao`. Verificado em 03/12: `operacao`, `liberacao`, `saldo`, `recurso_publico_mutuario`, `recurso_publico_propriedade` e `recurso_publico_gleba` não têm coluna de município.
+- MDCR (BCB): traz crédito agregado por município, mas, pelos recursos listados no portal de dados abertos, os recortes por instituição financeira e por programa não descem ao nível municipal. Por isso não foi usada como base principal.
+- Cobertura preliminar: em 2020, no Brasil, 80,8% das linhas da `operacao` encontram par no complemento (1.554.645 de 1.924.778). Falta medir por valor e restrito à Amazônia Legal.
 
+### Pendências
+- Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
+- O BigQuery avisa que as tabelas do Sicor podem ter restrição de acesso por linha. Verificar se faltam linhas dentro de 2013–2023 (contagem por ano).
+- Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
+- A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
