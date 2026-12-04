@@ -298,3 +298,13 @@ LEFT JOIN `basedosdados.br_bcb_sicor.instituicao_financeira` AS i
 WHERE o.ano_emissao = 2020
   AND c.ano_emissao = 2020
   AND m.amazonia_legal = 1;
+  
+-- 26. Validação com o BCB: crédito total de Rondônia em 2020, todas as fontes (Sicor)
+-- Resultado: R$ 4.175.401.688,26. MDCR (BCB), mesmo recorte: R$ 4.175.769.688,26.
+-- Diferença de R$ 368.000,00 (0,009%): o critério de somar as ordens reproduz o total oficial.
+-- A consulta à MDCR está registrada em docs/decisoes.md (seção "Validação com o Banco Central").
+SELECT
+  SUM(valor_parcela_credito) AS valor_total
+FROM `basedosdados.br_bcb_sicor.operacao`
+WHERE ano_emissao = 2020
+  AND sigla_uf = 'RO';

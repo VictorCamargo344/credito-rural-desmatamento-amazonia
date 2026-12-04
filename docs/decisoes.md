@@ -12,7 +12,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 ### Sicor: estrutura das tabelas
 - A tabela `operacao` possui 30,2 milhões de linhas, 6,4 GB e é particionada por `ano_emissao` (2013–2026).
 - A mesma operação (`id_referencia_bacen`) pode ocupar diversas linhas (ordens, `numero_ordem`). Contratos são contados como valores distintos de `id_referencia_bacen`.
-- Verificado em 03/12 (amostra de 5 contratos com várias ordens, 2020): cada ordem é um item com `id_empreendimento` e `valor_parcela_credito` próprios. O valor da operação é a soma das ordens; somar `valor_parcela_credito` não duplica valores. Consequência: um contrato pode ter ordens com finalidades diferentes, então a contagem de contratos por finalidade pode somar mais que o total de contratos. Validação definitiva: comparar o total anual calculado com o total publicado pelo BCB.
+- Verificado em 03/12 (amostra de 5 contratos com várias ordens, 2020): cada ordem é um item com `id_empreendimento` e `valor_parcela_credito` próprios. O valor da operação é a soma das ordens; somar `valor_parcela_credito` não duplica valores. Consequência: um contrato pode ter ordens com finalidades diferentes, então a contagem de contratos por finalidade pode somar mais que o total de contratos. Validado em 04/12 contra o total publicado pelo BCB (ver "Validação com o Banco Central").
 - A tabela `operacao` não tem município, só UF (`sigla_uf`).
 - O município (`id_municipio`, 7 dígitos) está em `recurso_publico_complemento_operacao` (24,6 milhões de linhas), que cobre essencialmente as operações com fontes públicas/controladas. Segundo a descrição da tabela na Base dos Dados, são as fontes com `indicador_recurso_publico = 1` em `fonte_recurso`, e operações com recursos livres têm cobertura inferior a 2%, por desenho da fonte.
 - Junção entre `operacao` e o complemento pelo par `id_referencia_bacen` + `numero_ordem`.
@@ -78,7 +78,12 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Tabelas em `outputs/`: parcela exposta geral com sensibilidade (P50, P75, P90), evolução anual, e quebras por finalidade, porte, tipo de instituição e atividade.
 - Gráficos em `outputs/`: evolução anual (parcelas exposta relativa e absoluta, e proporção de município-ano expostos como referência); parcela exposta por tipo de instituição e por porte (medida relativa, com a parcela do crédito total como referência). Nos gráficos de barras, "Outros" e "Não classificado" ficam de fora por somarem 0,2% do crédito cada.
 
+### Validação com o Banco Central
+- Verificado em 04/12: o critério de soma (somar `valor_parcela_credito` das ordens) reproduz o total oficial publicado pelo BCB. Comparação para Rondônia em 2020, todas as fontes de recurso: MDCR (recurso "Contratos por Região e UF", soma de custeio, investimento, comercialização e industrialização) = R$ 4.175.769.688,26; Sicor, tabela `operacao` da Base dos Dados = R$ 4.175.401.688,26. Diferença de R$ 368.000,00 (0,009%).
+- A comparação usa um estado, e não o Brasil, porque a API da MDCR retorna no máximo 10.000 linhas por consulta (RO em 2020 tem 604 linhas). A conta validada é a mesma em qualquer recorte. Usa todas as fontes de recurso, e não só as públicas, para comparar o mesmo conjunto de operações nas duas bases sem depender do mapeamento entre os códigos de fonte de recurso da MDCR e do Sicor.
+- A diferença, em valor redondo, sugere poucas operações registradas de forma distinta nas duas bases, provavelmente por datas de atualização diferentes (a MDCR é atualizada mensalmente pelo BCB; a tabela da Base dos Dados é um retrato) ou por operações desclassificadas após o registro. Não altera nenhum resultado.
+- Consequência: como o total da MDCR para RO em 2020 coincide com a soma de todas as operações do Sicor (incluindo recursos livres), a MDCR inclui o crédito com recursos livres.
+- Consulta à MDCR (API OData do BCB): https://olinda.bcb.gov.br/olinda/servico/SICOR/versao/v2/odata/RegiaoUF?$top=10000&$filter=AnoEmissao%20eq%20'2020'%20and%20nomeUF%20eq%20'RO'&$format=text/csv&$select=nomeUF,AnoEmissao,VlCusteio,VlInvestimento,VlComercializacao,VlIndustrializacao. Os valores vêm com vírgula como separador decimal.
+
 ### Pendências
-- Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
-- Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
