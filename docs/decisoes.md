@@ -85,5 +85,16 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Consequência: como o total da MDCR para RO em 2020 coincide com a soma de todas as operações do Sicor (incluindo recursos livres), a MDCR inclui o crédito com recursos livres.
 - Consulta à MDCR (API OData do BCB): https://olinda.bcb.gov.br/olinda/servico/SICOR/versao/v2/odata/RegiaoUF?$top=10000&$filter=AnoEmissao%20eq%20'2020'%20and%20nomeUF%20eq%20'RO'&$format=text/csv&$select=nomeUF,AnoEmissao,VlCusteio,VlInvestimento,VlComercializacao,VlIndustrializacao. Os valores vêm com vírgula como separador decimal.
 
+### Confronto com a CPI (Tabela 7)
+- Recorte comparável: parcela exposta deste estudo em 2020–2023, o período mais próximo do da CPI (2020–2024; os dados deste estudo vão até 2023). Calculada com as marcações de exposição do limiar do período inteiro (régua fixa), e não com um limiar recalculado só para 2020–2023. Resultado: 31,7% pela medida relativa e 48,4% pela absoluta. Referências da CPI (Souza et al., 2024, conforme o enunciado do case): 36% (desmatamento desde 2009, por imóvel), 17% (desmatamento 2020–2023, por imóvel) e 7% (desmatamento 2020–2023, por gleba).
+- Os números não medem a mesma coisa; a proximidade entre 31,7% e 36% não é uma confirmação. Diferenças:
+  1. Universo: CPI mede o crédito subsidiado em todo o Brasil; este estudo, o crédito com recursos públicos ou controlados (conjunto mais amplo, que inclui recursos obrigatórios sem subsídio) apenas na Amazônia Legal, onde o desmatamento é maior. O recorte regional tende a elevar a parcela deste estudo.
+  2. Unidade de análise: CPI usa o imóvel (o crédito é exposto se a propriedade desmatou); este estudo usa o município (todo o crédito de um município exposto conta, inclusive o de propriedades que não desmataram; e o crédito de propriedades que desmataram em municípios de baixo desmatamento não conta). O efeito líquido não tem sinal definido.
+  3. Definição de desmatamento: CPI considera qualquer desmatamento no imóvel; este estudo exige intensidade acima do P75 da Amazônia Legal, régua mais exigente, que tende a baixar a parcela.
+  4. Período e janela: CPI 2020–2024, com desmatamento acumulado desde 2009 na versão de 36% (janela longa, que tende a elevar a parcela); este estudo 2020–2023, com janela de 3 anos.
+  5. Agregação municipal: a medida deste estudo identifica onde o crédito foi, não quem o recebeu. Mede presença do crédito em territórios de desmatamento intenso, não financiamento a desmatadores.
+- Leitura: as abordagens são complementares. A da CPI responde quanto crédito foi para propriedades que desmataram; a deste estudo, quanto crédito se concentra nos territórios de desmatamento mais intenso, com série longa (2013–2023), dados abertos e sem cruzamento geoespacial no nível do imóvel.
+
 ### Pendências
+- Recapitular todo o trabalho, incluindo o confronto com a CPI, na véspera da apresentação.
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.

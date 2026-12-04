@@ -177,6 +177,46 @@ write.csv(
   row.names = FALSE
 )
 
+# Tabela 7: confronto com a CPI
+# parcela exposta deste estudo em 2020–2023 (recorte mais próximo do período da CPI),
+# usando a marcação com o limiar do período inteiro (régua fixa do estudo);
+# os valores da CPI vêm de Souza et al. (2024), conforme o enunciado do case
+
+base_2020_2023 <- dplyr::filter(base_analitica, ano >= 2020)
+
+tabela_confronto_cpi <- tibble::tibble(
+  estudo = c(
+    "Este estudo: medida relativa (P75)",
+    "Este estudo: medida absoluta (P75)",
+    "CPI: desmatamento desde 2009, por imóvel",
+    "CPI: desmatamento 2020–2023, por imóvel",
+    "CPI: desmatamento 2020–2023, por gleba"
+  ),
+  universo = c(
+    "Crédito com recursos públicos, Amazônia Legal",
+    "Crédito com recursos públicos, Amazônia Legal",
+    "Crédito subsidiado, Brasil",
+    "Crédito subsidiado, Brasil",
+    "Crédito subsidiado, Brasil"
+  ),
+  periodo_credito = c("2020–2023", "2020–2023", "2020–2024", "2020–2024", "2020–2024"),
+  parcela_exposta = c(
+    sum(base_2020_2023$valor_total[base_2020_2023$exposto_rel]) / sum(base_2020_2023$valor_total),
+    sum(base_2020_2023$valor_total[base_2020_2023$exposto_abs]) / sum(base_2020_2023$valor_total),
+    0.36,
+    0.17,
+    0.07
+  )
+)
+
+tabela_confronto_cpi
+
+write.csv(
+  tabela_confronto_cpi,
+  "outputs/tabela_confronto_cpi.csv",
+  row.names = FALSE
+)
+
 # Gráfico 1: evolução anual da parcela exposta (limiar P75)
 # a linha tracejada é a proporção de município-ano expostos na medida relativa:
 # a referência para avaliar se o crédito está concentrado nos municípios expostos
