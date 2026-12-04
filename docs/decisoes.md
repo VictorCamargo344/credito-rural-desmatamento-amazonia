@@ -6,7 +6,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 
 ### Municípios
 - Amazônia Legal: 773 municípios (IBGE 2024), via coluna `amazonia_legal` da tabela `br_bd_diretorios_brasil.municipio`.
-- Inclui município criado recentemente em Mato Grosso: Boa Esperança do Norte (MT), código 5101837. Ausente da lista IBGE de 2022 (MT com 141 municípios), presente na de 2024 (MT com 142). Não existe em boa parte do painel 2013–2023; tratamento ainda a definir.
+- Boa Esperança do Norte (MT), código 5101837, excluído do painel, que fica com 772 municípios. Criado por lei estadual em 2000, teve a criação validada pelo STF em outubro de 2023 e foi instalado em 1º de janeiro de 2025, com território desmembrado de Sorriso e Nova Ubiratã. Não existia como município em 2013–2023; o crédito e o desmatamento desse território estão registrados nos municípios de origem. Verificado em 04/12: o código não aparece em nenhuma linha da base de crédito.
 - Maranhão: 21 municípios parcialmente na Amazônia Legal; seguida a convenção do IBGE de considerá-los integralmente. Vai para limitações.
 
 ### Sicor: estrutura das tabelas
@@ -27,7 +27,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 
 ### Base de crédito município-ano
 - Agregação: soma de `valor_parcela_credito` e contagem de `id_referencia_bacen` distintos por município e ano, filtrando a Amazônia Legal por junção com `br_bd_diretorios_brasil.municipio`.
-- Resultado da consulta (03/12): 8.139 linhas de município-ano em 2013–2023, de 8.503 possíveis (773 × 11). As 364 combinações ausentes são municípios sem nenhuma operação com recurso público naquele ano. Em 2020: 727 de 773 municípios com crédito.
+- Resultado da consulta (03/12): 8.139 linhas de município-ano em 2013–2023, de 8.492 possíveis (772 × 11). As 353 combinações ausentes são municípios sem nenhuma operação com recurso público naquele ano. Em 2020: 727 de 772 municípios com crédito.
 - Os municípios sem operação num ano entram na base com valor zero, e não como ausentes: "não recebeu crédito" é informação, e excluí-los alteraria as parcelas de exposição.
 - A contagem de contratos distintos é feita dentro de cada município: um contrato com ordens em municípios diferentes conta uma vez em cada um.
 
@@ -35,3 +35,4 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
+- Prodes: verificar se a malha municipal usada atribui desmatamento de 2013–2023 a Boa Esperança do Norte (5101837), o que o retiraria de Sorriso e Nova Ubiratã.

@@ -16,12 +16,13 @@ FROM `basedosdados.br_bd_diretorios_brasil.municipio`
 WHERE amazonia_legal = 1
 "
 
-municipios_amazonia <- DBI::dbGetQuery(con, sql_municipios)
+# Consulta e remove município instalado após o período do estudo
+municipios_amazonia <- DBI::dbGetQuery(con, sql_municipios) |> dplyr::filter(id_municipio != "5101837")
 
 # Conferência dos dados 
 stopifnot(
-  nrow(municipios_amazonia) == 773,
-  dplyr::n_distinct(municipios_amazonia$id_municipio) == 773
+  nrow(municipios_amazonia) == 772,
+  dplyr::n_distinct(municipios_amazonia$id_municipio) == 772
 )
 
 # Salvamento dos dados
