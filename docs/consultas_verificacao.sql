@@ -164,3 +164,65 @@ GROUP BY
 ORDER BY
   ano,
   c.id_municipio;
+  
+  
+  -- 16. Prodes: série de um município (Porto Velho), para entender a coluna desmatado
+-- Resultado: desmatado só cresce (estoque acumulado); as quatro categorias somam area_total
+SELECT
+  ano,
+  bioma,
+  area_total,
+  desmatado,
+  vegetacao_natural,
+  nao_vegetacao_natural,
+  hidrografia
+FROM `basedosdados.br_inpe_prodes.municipio_bioma`
+WHERE id_municipio = '1100205'
+ORDER BY
+  bioma,
+  ano;
+
+
+-- 17. Prodes: Boa Esperança do Norte existe na tabela?
+-- Resultado: nenhuma linha (malha municipal anterior à criação do município)
+SELECT
+  ano,
+  bioma,
+  desmatado
+FROM `basedosdados.br_inpe_prodes.municipio_bioma`
+WHERE id_municipio = '5101837'
+ORDER BY ano;
+
+
+-- 18. Prodes: biomas nos municípios da Amazônia Legal, 2023
+-- Resultado: Amazônia 556, Cerrado 332, Pantanal 13 municípios; área total ~5,03 milhões de km²
+SELECT
+  p.bioma,
+  COUNT(DISTINCT p.id_municipio) AS n_municipios,
+  SUM(p.area_total) AS area_total
+FROM `basedosdados.br_inpe_prodes.municipio_bioma` AS p
+INNER JOIN `basedosdados.br_bd_diretorios_brasil.municipio` AS m
+  ON p.id_municipio = m.id_municipio
+WHERE m.amazonia_legal = 1
+  AND p.ano = 2023
+GROUP BY
+  p.bioma
+ORDER BY
+  p.bioma;
+
+
+-- 19. Prodes: estoque desmatado do Cerrado na Amazônia Legal, 2010-2023
+-- Resultado: cresce todo ano; incrementos de 2011 e 2012 idênticos (3.760,2 km²), mapeamento bienal antes de 2013
+SELECT
+  p.ano,
+  SUM(p.desmatado) AS desmatado_total
+FROM `basedosdados.br_inpe_prodes.municipio_bioma` AS p
+INNER JOIN `basedosdados.br_bd_diretorios_brasil.municipio` AS m
+  ON p.id_municipio = m.id_municipio
+WHERE m.amazonia_legal = 1
+  AND p.bioma = 'Cerrado'
+  AND p.ano BETWEEN 2010 AND 2023
+GROUP BY
+  p.ano
+ORDER BY
+  p.ano;

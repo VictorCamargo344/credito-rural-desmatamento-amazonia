@@ -6,7 +6,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 
 ### Municípios
 - Amazônia Legal: 773 municípios (IBGE 2024), via coluna `amazonia_legal` da tabela `br_bd_diretorios_brasil.municipio`.
-- Boa Esperança do Norte (MT), código 5101837, excluído do painel, que fica com 772 municípios. Criado por lei estadual em 2000, teve a criação validada pelo STF em outubro de 2023 e foi instalado em 1º de janeiro de 2025, com território desmembrado de Sorriso e Nova Ubiratã. Não existia como município em 2013–2023; o crédito e o desmatamento desse território estão registrados nos municípios de origem. Verificado em 04/12: o código não aparece em nenhuma linha da base de crédito.
+- Boa Esperança do Norte (MT), código 5101837, excluído do painel, que fica com 772 municípios. Criado por lei estadual em 2000, teve a criação validada pelo STF em outubro de 2023 e foi instalado em 1º de janeiro de 2025, com território desmembrado de Sorriso e Nova Ubiratã. Não existia como município em 2013–2023; o crédito e o desmatamento desse território estão registrados nos municípios de origem. Verificado em 04/12: o código não aparece em nenhuma linha da base de crédito nem da tabela do Prodes.
 - Maranhão: 21 municípios parcialmente na Amazônia Legal; seguida a convenção do IBGE de considerá-los integralmente. Vai para limitações.
 
 ### Sicor: estrutura das tabelas
@@ -28,11 +28,26 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 ### Base de crédito município-ano
 - Agregação: soma de `valor_parcela_credito` e contagem de `id_referencia_bacen` distintos por município e ano, filtrando a Amazônia Legal por junção com `br_bd_diretorios_brasil.municipio`.
 - Resultado da consulta (03/12): 8.139 linhas de município-ano em 2013–2023, de 8.492 possíveis (772 × 11). As 353 combinações ausentes são municípios sem nenhuma operação com recurso público naquele ano. Em 2020: 727 de 772 municípios com crédito.
-- Os municípios sem operação num ano entram na base com valor zero, e não como ausentes: "não recebeu crédito" é informação, e excluí-los alteraria as parcelas de exposição.
+- Os municípios sem operação num ano entram na base com valor zero, e não como ausentes: "não recebeu crédito" é informação, e excluí-los alteraria as parcelas de exposição. Verificado em 04/12: a base completa tem 8.492 linhas, das quais 353 com crédito zero.
 - A contagem de contratos distintos é feita dentro de cada município: um contrato com ordens em municípios diferentes conta uma vez em cada um.
+
+## 04/12/2026
+
+### Prodes: estrutura da tabela
+- Tabela `br_inpe_prodes.municipio_bioma`: 156.864 linhas, 10,5 MB, não particionada, a partir de 2000. Uma linha por município, bioma e ano. Colunas de área: `area_total`, `desmatado`, `vegetacao_natural`, `nao_vegetacao_natural` e `hidrografia`.
+- Verificado em 04/12 (Porto Velho, 1100205, 2000–2023): `desmatado` é o estoque acumulado, não o desmatamento do ano. Ele só cresce entre anos; as quatro categorias somam a `area_total`; e `desmatado` + `vegetacao_natural` é constante (32.905,2 em 2000 e em 2023), ou seja, cada área desmatada sai da vegetação natural.
+- Consequência: o desmatamento anual (incremento) é calculado como a diferença do `desmatado` entre anos consecutivos. Exemplo: Porto Velho em 2020, 10.893,5 − 10.443,9 = 449,6 km². Como a série começa em 2000, o incremento de 2013 pode ser calculado.
+- Unidade: km². Verificado em 04/12: a soma de `area_total` dos municípios da Amazônia Legal em 2023 é cerca de 5,03 milhões, compatível com a área oficial da Amazônia Legal (5.014.107,875 km², IBGE); a pequena diferença vem dos municípios do Maranhão contados integralmente.
+- Malha municipal: o Prodes usa a malha anterior à criação de Boa Esperança do Norte (o código 5101837 não aparece na tabela). Crédito e desmatamento do território estão nos mesmos municípios de origem; as bases são coerentes.
+- O ano do Prodes vai de agosto do ano anterior a julho do ano de referência; o crédito está em ano civil.
+
+### Desmatamento: biomas
+- Em 2023, os municípios da Amazônia Legal se distribuem em Amazônia (556 municípios), Cerrado (332) e Pantanal (13). Como a soma (901) supera os 772 municípios, cerca de 130 municípios têm área em mais de um bioma.
+- Decisão: o desmatamento do município é a soma de todos os biomas presentes nele. Justificativa: a unidade de análise é o município e o crédito não tem bioma; a CPI também cruza o Prodes em todos os biomas. Restringir ao bioma Amazônia zeraria, por definição, o desmatamento dos municípios só de Cerrado ou Pantanal. Ressalva para as limitações: no Cerrado, o Código Florestal permite desmatar uma fração maior da propriedade, e o Prodes não distingue desmatamento legal de ilegal. A restrição ao bioma Amazônia pode entrar como teste de robustez.
+- Verificado em 04/12 (Cerrado, Amazônia Legal, 2010–2023): o estoque desmatado cresce todo ano, e a série é anual em 2013–2023. Em 2011 e 2012 o incremento é idêntico (3.760,2 km²), sinal de mapeamento bienal antes de 2013, com o desmatamento do biênio dividido igualmente. Impacto: nenhum para o incremento de 2013 em diante; se a definição de "desmatamento recente" usar janela de vários anos, as janelas que incluem 2011 ou 2012 usam, no Cerrado, valores médios do biênio.
 
 ### Pendências
 - Validar o critério de soma: comparar o total anual de crédito calculado com o total publicado pelo BCB.
 - Confirmar no dicionário da MDCR se ela inclui o crédito com recursos livres (para possível uso como denominador).
 - A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
-- Prodes: verificar se a malha municipal usada atribui desmatamento de 2013–2023 a Boa Esperança do Norte (5101837), o que o retiraria de Sorriso e Nova Ubiratã.
+- Prodes: decidir como alinhar o ano Prodes (agosto–julho) com o ano civil do crédito.
