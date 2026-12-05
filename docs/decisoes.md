@@ -109,6 +109,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - `run_all.R`, na raiz do projeto, executa os scripts 01 a 07 na ordem. Cada script roda num ambiente isolado (`source(..., local = new.env())`), de modo que nenhum depende de objetos deixados na memória pelo anterior; os scripts se comunicam apenas pelos arquivos salvos em `data/processed/`.
 - Autenticação: `options(gargle_oauth_email = TRUE)` faz o `bigrquery` usar o token salvo sem o menu interativo de escolha de conta. Na primeira execução em uma máquina nova, o navegador abre uma vez para o login.
 - Verificado em 04/12: execução completa sem erro e sem menu de autenticação, gerando as tabelas e os gráficos em `outputs/`.
+- Teste do zero (04/12): repositório clonado do GitHub numa pasta nova; `renv::restore()` instalou os pacotes, o `.Renviron` foi criado a partir do `.Renviron.example`, e o `run_all.R` rodou sem erro em 29 segundos (com resultados de consultas em cache no BigQuery; sem cache, estimativa de 1 a 2 minutos). Depois da execução, `git status` indicou nenhuma alteração: as tabelas e os gráficos regerados são idênticos, byte a byte, aos do repositório.
 
 ### Pendências
 - Recapitular todo o trabalho, incluindo o confronto com a CPI, na véspera da apresentação.

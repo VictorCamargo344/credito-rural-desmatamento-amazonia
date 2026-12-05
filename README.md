@@ -38,7 +38,7 @@ A análise é **descritiva**: mede onde o crédito esteve em relação ao desmat
    ```
    Na primeira execução, o navegador abre para autorizar o acesso à conta Google. Marque todas as permissões solicitadas. Nas execuções seguintes, o token salvo é usado automaticamente.
 
-**Tempo aproximado:** alguns minutos, a maior parte em consultas ao BigQuery.
+**Tempo aproximado:** cerca de 1 a 2 minutos, a maior parte em consultas ao BigQuery (29 segundos no teste do zero, com consultas em cache).
 
 **Onde ficam os resultados:**
 - `data/processed/`: bases intermediárias e a base analítica (`.rds`, geradas pelo código; não versionadas);
