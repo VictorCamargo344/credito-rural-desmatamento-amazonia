@@ -105,6 +105,10 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Limites (vão para o paper): o coeficiente não é causal, por (1) causalidade reversa entre crédito e abertura de área; (2) fatores que variam no tempo dentro do município e não são controlados (preços locais, fiscalização, infraestrutura); (3) agregação municipal, que não informa sobre propriedades individuais. Não há fonte de variação exógena, como a Resolução CMN 3.545/2008 usada na literatura citada no case.
 - Reprodutibilidade: desativada a restauração automática do `.RData` no RStudio e removido o arquivo `.RData` do projeto, para que os scripts não dependam de objetos de sessões anteriores.
 
+### Execução completa (run_all.R)
+- `run_all.R`, na raiz do projeto, executa os scripts 01 a 07 na ordem. Cada script roda num ambiente isolado (`source(..., local = new.env())`), de modo que nenhum depende de objetos deixados na memória pelo anterior; os scripts se comunicam apenas pelos arquivos salvos em `data/processed/`.
+- Autenticação: `options(gargle_oauth_email = TRUE)` faz o `bigrquery` usar o token salvo sem o menu interativo de escolha de conta. Na primeira execução em uma máquina nova, o navegador abre uma vez para o login.
+- Verificado em 04/12: execução completa sem erro e sem menu de autenticação, gerando as tabelas e os gráficos em `outputs/`.
+
 ### Pendências
 - Recapitular todo o trabalho, incluindo o confronto com a CPI, na véspera da apresentação.
-- A autenticação do `bigrquery` abre um menu interativo a cada sessão; resolver no `run_all.R` para a execução do zero não travar.
