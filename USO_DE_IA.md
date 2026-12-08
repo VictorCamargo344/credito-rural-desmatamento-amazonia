@@ -1,10 +1,11 @@
 # Uso de inteligência artificial
 
-Este arquivo registra como usei inteligência artificial (IA) neste projeto: em quais etapas, o que aceitei, o que corrigi e como verifiquei o que a ferramenta produziu.
+Este arquivo registra como usei inteligência artificial (IA) neste projeto: em quais etapas, o que aceitei, o que corrigi e como verifiquei o que as ferramentas produziram.
 
 ## Ferramenta
 
 - **Claude (Anthropic)**, em conversa contínua ao longo do projeto.
+- **Outro assistente de IA**, uma única vez, para redigir parte de um parágrafo do paper (seção 3.5; detalhes abaixo).
 
 Usei a IA como **mentor técnico**: ela explicava conceitos, propunha caminhos e revisava meu código; eu escrevia o código, executava as consultas e tomava as decisões. A IA não tinha acesso aos dados: todas as consultas ao BigQuery e todas as execuções em R foram feitas por mim, e a IA trabalhava sobre os resultados que eu enviava.
 
@@ -21,6 +22,10 @@ Usei a IA como **mentor técnico**: ela explicava conceitos, propunha caminhos e
 | Interpretação | Discutir a leitura dos resultados e os limites da interpretação, em especial o caráter não causal |
 | Documentação | Redigir versões iniciais do `decisoes.md`, do `consultas_verificacao.sql`, do dicionário de dados e do README, a partir das decisões e verificações feitas; revisei cada uma |
 | Auditoria do repositório | Conferir, a meu pedido, o repositório no GitHub após cada etapa (arquivos, versões, `renv.lock`, saídas) |
+| Policy paper: estrutura | Propor o roteiro do paper (seções, o que cada uma deve conter e os números de cada resultado) |
+| Policy paper: redação | Redigir a primeira versão da metodologia e do resumo, que reescrevi com minhas palavras; nas demais seções (introdução, resultados e recomendações), o texto partiu de mim, e a IA revisou parágrafo por parágrafo, conferindo cada número contra as tabelas e propondo correções de redação |
+| Policy paper: limitações | Escritas por mim; a IA apontou problemas de lógica e de redação sem reescrever o conteúdo |
+| Policy paper: referências e formatação | Verificar autores, títulos e dados de publicação das referências; ajustar a formatação do documento (espaçamento, tamanho das figuras) sem alterar o texto |
 
 ## O que aceitei sem alteração (após verificar)
 
@@ -37,13 +42,17 @@ Nenhum número foi aceito sem conferência: todos os valores deste projeto vêm 
 1. **Número de municípios da Amazônia Legal.** A IA informou 772 municípios como referência para validar minha primeira consulta. A consulta retornou 773. A conferência na fonte mostrou que o número correto, na lista do IBGE de 2024, é 773: o 772 era de uma lista anterior. (Exemplo detalhado abaixo.)
 2. **Afirmação sobre o universo de crédito.** A IA propôs justificar o universo dizendo que o complemento de recursos públicos era "o único universo do Sicor em que o município é observável", sem ter verificado as demais tabelas. Questionei se a frase era 100% correta. Verificamos então as outras cinco tabelas do Sicor (nenhuma tem município) e a MDCR do Banco Central, e a frase foi reescrita para dizer só o que foi verificado.
 3. **Limitação irrelevante.** A IA registrou como limitação as linhas com acesso restrito no BigQuery, que estavam fora do período do estudo (2026 em diante). Questionei por que algo que não entra nos cálculos seria limitação; a nota foi corrigida para registrar apenas a verificação, e a única parte que toca o período (16.956 linhas sem ano, no máximo 0,09%) foi tratada como desprezível.
-4. **Ritmo e verificação.** Em vários momentos a IA tirou conclusões e deixou verificações "para depois". Pedi que as verificações fossem feitas antes de seguir, para evitar retrabalho. Foi assim que verificamos, antes de qualquer soma, a unicidade da chave de junção, a forma como o valor se distribui entre as ordens de um contrato e a restrição de acesso por linha.
+4. **Autoria de uma referência.** A IA indicou que o working paper de 2013 (Assunção et al.) tinha os mesmos quatro autores do artigo de 2020. Ao verificar a publicação original, constatou-se que a versão de 2013 tem três autores; a referência e a citação no texto foram corrigidas.
+5. **Leitura errada do PDF.** Na revisão do paper, a IA afirmou que faltava o espaço entre dois parágrafos da metodologia, com base no texto extraído do PDF. Contestei; a conferência da página renderizada mostrou que o parágrafo começava na página seguinte e que não havia erro.
+6. **Ritmo e verificação.** Em vários momentos a IA tirou conclusões e deixou verificações "para depois". Pedi que as verificações fossem feitas antes de seguir, para evitar retrabalho. Foi assim que verificamos, antes de qualquer soma, a unicidade da chave de junção, a forma como o valor se distribui entre as ordens de um contrato e a restrição de acesso por linha.
 
 **Ajustes de decisões propostas pela IA, a partir dos dados:**
 
 - A proposta inicial de **cinco grupos de instituição financeira** foi reduzida para quatro quando os dados mostraram que os bancos de desenvolvimento apareciam em apenas 2 linhas do universo.
 
 **Erros meus apontados na revisão:** a IA também identificou erros no meu código antes ou depois da execução, como um `=` no lugar de `==` em uma checagem, a medida de desmatamento usada no lugar da marcação de exposição dentro de um filtro, um `+` faltando num gráfico e tabelas salvas com o conteúdo errado após copiar e colar um bloco. Em todos os casos, entendi o erro e corrigi o código.
+
+**Uso do outro assistente de IA:** na seção 3.5 do paper (estimação), usei outro assistente para redigir as frases sobre as especificações alternativas e a ressalva causal. Conferi os números contra a `tabela_estimacao.csv` e submeti o trecho à revisão. Uma frase foi removida por ser imprecisa: afirmava que a associação persistia "também" dentro dos municípios, quando o modelo com efeito fixo de município usa apenas a variação dentro de cada município.
 
 ## Exemplo concreto de erro e como foi identificado
 
@@ -57,4 +66,4 @@ Nenhum número foi aceito sem conferência: todos os valores deste projeto vêm 
 
 ## Responsabilidade
 
-Todas as decisões metodológicas são minhas, e todo o código foi executado e conferido por mim. Posso explicar e alterar qualquer trecho do repositório, inclusive os que tiveram redação inicial da IA.
+Todas as decisões metodológicas são minhas, e todo o código foi executado e conferido por mim. A seção de limitações foi escrita por mim. Posso explicar e alterar qualquer trecho do repositório e do paper, inclusive os que tiveram redação inicial da IA.
