@@ -21,7 +21,7 @@ Usei a IA como mentor técnico: ela explicava conceitos, propunha caminhos e rev
 | Decisões metodológicas | Discutir alternativas (universo, biomas, medida e limiar de exposição, janela, especificação da regressão), com prós e contras; a escolha final foi minha em cada caso |
 | Interpretação | Discutir a leitura dos resultados e os limites da interpretação, em especial o caráter não causal |
 | Documentação | Redigir versões iniciais do `decisoes.md`, do `consultas_verificacao.sql`, do dicionário de dados e do README, a partir das decisões e verificações feitas; revisei cada uma |
-| Auditoria do repositório | Conferir, a meu pedido, o repositório no GitHub após cada etapa (arquivos, versões, `renv.lock`, saídas) |
+| Auditoria e revisão final do repositório | Conferir, a meu pedido, o repositório no GitHub após cada etapa (arquivos, versões, `renv.lock`, saídas); na revisão final, corrigir ortografia, padronizar comentários dos scripts (sem alterar o código) e alinhar a documentação ao que foi verificado, alterações que conferi antes do commit |
 | Policy paper: estrutura | Propor o roteiro do paper (seções, o que cada uma deve conter e os números de cada resultado) |
 | Policy paper: redação | Redigir a primeira versão da metodologia, do resumo e das recomendações, que reescrevi ou adaptei, corrigindo algumas coisas; na introdução e nos resultados, o texto partiu de mim e a IA revisou parágrafo por parágrafo, conferindo os números e propondo correções de redação e de conteúdo, algumas extensas (seções 3.3 e 3.4) |
 | Policy paper: limitações | Escritas por mim; a IA apontou problemas de lógica e de redação sem reescrever o conteúdo |

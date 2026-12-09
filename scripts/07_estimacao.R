@@ -9,7 +9,7 @@
 base_analitica <- readRDS("data/processed/base_analitica.rds")
 
 # Preparar as variáveis da regressão
-# - log_credito: log(1 + crédito); o 1 permite incluir os município-ano com crédito zero
+# - log_credito: log(1 + crédito); o 1 permite incluir os municípios-ano com crédito zero
 # - desmat_rel_pp: desmatamento relativo de 3 anos em pontos percentuais da área do município
 #   (fração × 100), para que o coeficiente se refira a +1 p.p. de área desmatada por ano
 # - desmat_rel_pp_defasado: a mesma medida na janela anterior (t−3 a t−1), para que o
@@ -54,7 +54,7 @@ modelo_ppml <- fixest::fepois(
 )
 
 # Robustez 2: desmatamento da janela anterior (t−3 a t−1), anterior ao crédito do ano t;
-# os município-ano de 2013 saem da estimação, por não terem a janela anterior
+# os municípios-ano de 2013 saem da estimação, por não terem a janela anterior
 
 modelo_defasado <- fixest::feols(
   log_credito ~ desmat_rel_pp_defasado | id_municipio + ano,

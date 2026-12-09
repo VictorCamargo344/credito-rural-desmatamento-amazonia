@@ -21,7 +21,7 @@ As bases ficam em `data/processed/` e não estão no repositório: são geradas 
 - **Unidade:** município-ano.
 - **Municípios:** 772 da Amazônia Legal (lista IBGE de 2024, sem Boa Esperança do Norte, instalado em 2025).
 - **Período:** 2013 a 2023 (11 anos). A base analítica tem 772 × 11 = 8.492 linhas.
-- **Universo de crédito:** crédito rural com recursos públicos ou controlados (único universo do Sicor com município da operação).
+- **Universo de crédito:** crédito rural com recursos públicos ou controlados (entre as tabelas do Sicor na Base dos Dados, o único conjunto com o município da operação).
 
 ## `base_analitica.rds`
 
@@ -43,7 +43,7 @@ Gerada por `scripts/04_base_analitica.R`, a partir das bases dos scripts 02 e 03
 
 **Observações:**
 - O ano Prodes t vai de agosto de t−1 a julho de t; a janela de 3 anos do crédito do ano t cobre de agosto de t−3 a julho de t.
-- Os limiares de exposição são calculados uma única vez com todos os município-ano de 2013–2023 e aplicados a todo o período.
+- Os limiares de exposição são calculados uma única vez com todos os municípios-ano de 2013–2023 e aplicados a todo o período.
 - Valores em reais são nominais (sem correção pela inflação).
 
 ## `credito_quebras.rds`

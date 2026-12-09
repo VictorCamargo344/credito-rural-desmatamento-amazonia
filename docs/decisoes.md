@@ -23,7 +23,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 ### Universo de crédito
 - Universo: crédito rural com recursos públicos ou controlados, 2013–2023. Entre as tabelas do Sicor na Base dos Dados, o município da operação aparece apenas em `recurso_publico_complemento_operacao`. Verificado em 03/12: `operacao`, `liberacao`, `saldo`, `recurso_publico_mutuario`, `recurso_publico_propriedade` e `recurso_publico_gleba` não têm coluna de município.
 - MDCR (BCB): traz crédito agregado por município, mas, pelos recursos listados no portal de dados abertos, os recortes por instituição financeira e por programa não descem ao nível municipal. Por isso não foi usada como base principal.
-- Cobertura preliminar: em 2020, no Brasil, 80,8% das linhas da `operacao` encontram par no complemento (1.554.645 de 1.924.778). Falta medir por valor e restrito à Amazônia Legal.
+- Cobertura preliminar: em 2020, no Brasil, 80,8% das linhas da `operacao` encontram par no complemento (1.554.645 de 1.924.778). Não foi medida por valor nem restrita à Amazônia Legal: o universo do estudo é definido pelo próprio complemento, então essa cobertura não altera as parcelas.
 
 ### Base de crédito município-ano
 - Agregação: soma de `valor_parcela_credito` e contagem de `id_referencia_bacen` distintos por município e ano, filtrando a Amazônia Legal por junção com `br_bd_diretorios_brasil.municipio`.
@@ -42,26 +42,26 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 
 ### Desmatamento: biomas
 - Em 2023, os municípios da Amazônia Legal se distribuem em Amazônia (556 municípios), Cerrado (332) e Pantanal (13). Como a soma (901) supera os 772 municípios, cerca de 130 municípios têm área em mais de um bioma.
-- Decisão: o desmatamento do município é a soma de todos os biomas presentes nele. Justificativa: a unidade de análise é o município e o crédito não tem bioma; a CPI também cruza o Prodes em todos os biomas. Restringir ao bioma Amazônia zeraria, por definição, o desmatamento dos municípios só de Cerrado ou Pantanal. Ressalva para as limitações: no Cerrado, o Código Florestal permite desmatar uma fração maior da propriedade, e o Prodes não distingue desmatamento legal de ilegal. A restrição ao bioma Amazônia pode entrar como teste de robustez.
+- Decisão: o desmatamento do município é a soma de todos os biomas presentes nele. Justificativa: a unidade de análise é o município e o crédito não tem bioma; a CPI também cruza o Prodes em todos os biomas. Restringir ao bioma Amazônia zeraria, por definição, o desmatamento dos municípios só de Cerrado ou Pantanal. Ressalva para as limitações: no Cerrado, o Código Florestal permite desmatar uma fração maior da propriedade, e o Prodes não distingue desmatamento legal de ilegal. A restrição ao bioma Amazônia seria um teste de robustez possível, não realizado.
 - Verificado em 04/12 (Cerrado, Amazônia Legal, 2010–2023): o estoque desmatado cresce todo ano, e a série é anual em 2013–2023. Em 2011 e 2012 o incremento é idêntico (3.760,2 km²), sinal de mapeamento bienal antes de 2013, com o desmatamento do biênio dividido igualmente.
 
 ### Base de desmatamento município-ano
 - Script 03: soma dos biomas por município-ano, incremento anual calculado com `lag()` dentro de cada município, após ordenar por ano; média dos últimos 3 anos calculada com `lag()` de 1 e 2 anos. Consulta a partir de 2010 para permitir a média de 2013. Verificado em 04/12: 772 municípios presentes nos 11 anos, nenhum incremento ou média ausente, nenhum incremento negativo; Porto Velho em 2020 = 449,6 km² e média de 2015 = 270,8 km², iguais aos cálculos manuais.
-- Distribuição do desmatamento anual (município-ano, 2013–2023): 88,7% dos município-ano têm desmatamento maior que zero. Absoluto: mediana 4,1 km²; P75 16,9; P90 40,6; P99 194,1. Relativo à área do município: mediana 0,16% ao ano; P75 0,48%; P90 1,0%; P99 2,2%.
+- Distribuição do desmatamento anual (município-ano, 2013–2023): 88,7% dos municípios-ano têm desmatamento maior que zero. Absoluto: mediana 4,1 km²; P75 16,9; P90 40,6; P99 194,1. Relativo à área do município: mediana 0,16% ao ano; P75 0,48%; P90 1,0%; P99 2,2%.
 
 ### Definição de exposição
 - Um município-ano é "exposto" quando tem desmatamento recente acima do limiar; a parcela exposta é o crédito contratado em municípios expostos dividido pelo crédito total.
-- Por que é necessário um limiar: como 88,7% dos município-ano têm algum desmatamento, a regra "desmatamento maior que zero" marcaria quase todos como expostos e não discriminaria.
+- Por que é necessário um limiar: como 88,7% dos municípios-ano têm algum desmatamento, a regra "desmatamento maior que zero" marcaria quase todos como expostos e não discriminaria.
 - Medida principal: desmatamento relativo à área do município (% da área por ano), que mede a intensidade e não favorece municípios grandes. Medida alternativa: desmatamento absoluto (km² por ano). A comparação entre as duas mostra se o crédito exposto está em municípios grandes que desmatam muito em km² ou em municípios onde o desmatamento pesa mais no território.
 - Janela: média anual dos anos Prodes t−2, t−1 e t para o crédito do ano civil t. Justificativa: capta o padrão recente do município e é menos sensível a anos atípicos; a média mantém a escala "por ano". O ano Prodes t vai de agosto de t−1 a julho de t; a janela cobre, portanto, de agosto de t−3 a julho de t. Exige dados do Prodes a partir de 2010. Limitação: no Cerrado, 2011 e 2012 são a média do biênio, o que afeta as janelas de 2013 e 2014.
-- Limiar: percentil 75 da distribuição da medida (média de 3 anos), calculado uma única vez com todos os município-ano de 2013–2023 e aplicado como régua fixa a todo o período. Não é recalculado ano a ano, o que forçaria 25% de expostos em cada ano e apagaria a evolução no tempo. Com a régua fixa, a proporção de expostos varia entre anos e entre municípios; 25% é apenas a média do período.
-- Leitura: como cerca de 25% dos município-ano são expostos por construção, uma parcela de crédito exposto acima de 25% indica crédito concentrado nos municípios que mais desmatam; abaixo, sub-representado.
-- Sensibilidade: parcela exposta também calculada com os limiares P50 e P90, em tabela de apêndice.
+- Limiar: percentil 75 da distribuição da medida (média de 3 anos), calculado uma única vez com todos os municípios-ano de 2013–2023 e aplicado como régua fixa a todo o período. Não é recalculado ano a ano, o que forçaria 25% de expostos em cada ano e apagaria a evolução no tempo. Com a régua fixa, a proporção de expostos varia entre anos e entre municípios; 25% é apenas a média do período.
+- Leitura: como cerca de 25% dos municípios-ano são expostos por construção, uma parcela de crédito exposto acima de 25% indica crédito concentrado nos municípios que mais desmatam; abaixo, sub-representado.
+- Sensibilidade: parcela exposta também calculada com os limiares P50 e P90, apresentada na Tabela 1 do paper.
 - O limiar é relativo aos próprios municípios da Amazônia Legal: mede crédito para os municípios que mais desmatam na região, não desmatamento ilegal ou acima de um padrão externo, que não existe em nível municipal.
 
 ### Base analítica (script 04)
 - Junção de crédito e desmatamento por município-ano (8.492 linhas), medida relativa (`desmatamento_rel_3a` = média de 3 anos ÷ área do município) e marcação de exposição nas duas medidas.
-- Limiares calculados em 04/12: relativo = 0,48% da área por ano (0,004835); absoluto = 17,0 km² por ano (16,97). Verificado: cerca de 25% dos município-ano ficam acima de cada limiar.
+- Limiares calculados em 04/12: relativo = 0,48% da área por ano (0,004835); absoluto = 17,0 km² por ano (16,97). Verificado: cerca de 25% dos municípios-ano ficam acima de cada limiar.
 - Resultado preliminar (04/12, 2013–2023): parcela do crédito exposta de 28,8% pela medida relativa e 47,6% pela medida absoluta.
 
 ### Quebras do crédito (script 05)
@@ -76,7 +76,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Valores em reais são nominais (sem correção pela inflação). As parcelas não são afetadas, pois dividem valores do mesmo ano; o crescimento do volume de crédito entre 2013 e 2023 inclui a inflação do período. No paper, volumes citados como "valores nominais".
 - Crédito total do universo em 2013–2023: R$ 192,6 bilhões (nominais). Verificado em 04/12: o mesmo total nas tabelas de evolução, finalidade, porte, instituição e atividade, e a participação soma 1 em cada quebra.
 - Tabelas em `outputs/`: parcela exposta geral com sensibilidade (P50, P75, P90), evolução anual, e quebras por finalidade, porte, tipo de instituição e atividade.
-- Gráficos em `outputs/`: evolução anual (parcelas exposta relativa e absoluta, e proporção de município-ano expostos como referência); parcela exposta por tipo de instituição e por porte (medida relativa, com a parcela do crédito total como referência). Nos gráficos de barras, "Outros" e "Não classificado" ficam de fora por somarem 0,2% do crédito cada.
+- Gráficos em `outputs/`: evolução anual (parcelas exposta relativa e absoluta, e proporção de municípios expostos como referência); parcela exposta por tipo de instituição e por porte (medida relativa, com a parcela do crédito total como referência). Nos gráficos de barras, "Outros" e "Não classificado" ficam de fora por somarem 0,2% do crédito cada.
 
 ### Validação com o Banco Central
 - Verificado em 04/12: o critério de soma (somar `valor_parcela_credito` das ordens) reproduz o total oficial publicado pelo BCB. Comparação para Rondônia em 2020, todas as fontes de recurso: MDCR (recurso "Contratos por Região e UF", soma de custeio, investimento, comercialização e industrialização) = R$ 4.175.769.688,26; Sicor, tabela `operacao` da Base dos Dados = R$ 4.175.401.688,26. Diferença de R$ 368.000,00 (0,009%).
@@ -98,7 +98,7 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 ### Estimação em painel (script 07)
 - Objetivo: ir além da descrição, como pede a trilha Pesquisa, medindo se, dentro de um mesmo município, anos de desmatamento mais intenso estão associados a mais crédito. Interpretação como associação condicional, não como efeito causal.
 - Especificação principal: log(1 + crédito) = β × desmatamento relativo de 3 anos (em pontos percentuais da área do município) + efeito fixo de município + efeito fixo de ano; erros-padrão agrupados por município (`fixest::feols`). Efeito fixo de município controla características fixas (tamanho, solo, vocação agrícola); efeito fixo de ano controla choques comuns (Selic, Plano Safra, preços de commodities); o agrupamento corrige a dependência entre anos de um mesmo município.
-- Robustez 1 (zeros): PPML com o crédito em nível (`fixest::fepois`), que incorpora os 353 município-ano com crédito zero sem o log(1 + x).
+- Robustez 1 (zeros): PPML com o crédito em nível (`fixest::fepois`), que incorpora os 353 municípios-ano com crédito zero sem o log(1 + x).
 - Robustez 2 (ordem temporal): desmatamento da janela anterior (t−3 a t−1), anterior ao crédito do ano t; 2013 sai da estimação (7.720 observações).
 - Resultados (04/12): principal β = 0,299 (EP 0,068), +34,8% de crédito por +1 p.p. de área desmatada por ano (IC 95%: +17,9% a +54,1%); PPML β = 0,235 (EP 0,067), +26,5%; defasado β = 0,245 (EP 0,058), +27,7%. Todos significativos a 0,1%. Em termos de distribuição, passar do 1º ao 3º quartil do desmatamento relativo (0,44 p.p.) corresponde a cerca de +14% de crédito no modelo principal.
 - Leitura: a associação positiva entre desmatamento e crédito aparece dentro dos municípios ao longo do tempo, não só entre municípios; é robusta à forma de tratar os zeros e à defasagem do desmatamento.
@@ -110,6 +110,3 @@ As consultas que sustentam as verificações estão em `docs/consultas_verificac
 - Autenticação: `options(gargle_oauth_email = TRUE)` faz o `bigrquery` usar o token salvo sem o menu interativo de escolha de conta. Na primeira execução em uma máquina nova, o navegador abre uma vez para o login.
 - Verificado em 04/12: execução completa sem erro e sem menu de autenticação, gerando as tabelas e os gráficos em `outputs/`.
 - Teste do zero (04/12): repositório clonado do GitHub numa pasta nova; `renv::restore()` instalou os pacotes, o `.Renviron` foi criado a partir do `.Renviron.example`, e o `run_all.R` rodou sem erro em 29 segundos (com resultados de consultas em cache no BigQuery; sem cache, estimativa de 1 a 2 minutos). Depois da execução, `git status` indicou nenhuma alteração: as tabelas e os gráficos regerados são idênticos, byte a byte, aos do repositório.
-
-### Pendências
-- Recapitular todo o trabalho, incluindo o confronto com a CPI, na véspera da apresentação.

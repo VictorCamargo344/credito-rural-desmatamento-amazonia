@@ -9,9 +9,9 @@
 base_analitica <- readRDS("data/processed/base_analitica.rds")
 credito_quebras <- readRDS("data/processed/credito_quebras.rds")
 
-# Função: parcela do crédito em município-ano com desmatamento acima de um percentil
+# Função: parcela do crédito em municípios-ano com desmatamento acima de um percentil
 # medida: desmatamento de cada município-ano; valor: crédito de cada município-ano;
-# p: percentil que define o limiar (calculado com todos os município-ano do período)
+# p: percentil que define o limiar (calculado com todos os municípios-ano do período)
 
 parcela_exposta <- function(medida, valor, p) {
   limiar <- unname(quantile(medida, p))
@@ -44,7 +44,7 @@ write.csv(
 )
 
 # Tabela 2: evolução anual da parcela exposta (limiar P75)
-# prop_municipios: proporção de município-ano expostos no ano, que varia entre anos
+# prop_municipios: proporção de municípios expostos no ano, que varia entre anos
 # porque o limiar é fixo para todo o período
 
 tabela_evolucao <- base_analitica |>
@@ -87,7 +87,7 @@ stopifnot(
 
 # Tabela 3: parcela exposta por finalidade (limiar P75)
 # participacao: fatia do crédito total de 2013–2023 que vai para cada finalidade
-# parcela_rel e parcela_abs: parte do crédito da finalidade que foi para município-ano expostos
+# parcela_rel e parcela_abs: parte do crédito da finalidade que foi para municípios-ano expostos
 
 tabela_finalidade <- credito_quebras |>
   dplyr::group_by(finalidade) |>
@@ -110,7 +110,7 @@ write.csv(
 
 # Tabela 4: parcela exposta por porte do produtor (limiar P75)
 # participacao: fatia do crédito total de 2013–2023 que vai para cada porte
-# parcela_rel e parcela_abs: parte do crédito do porte que foi para município-ano expostos
+# parcela_rel e parcela_abs: parte do crédito do porte que foi para municípios-ano expostos
 
 tabela_porte <- credito_quebras |>
   dplyr::group_by(porte) |>
@@ -133,7 +133,7 @@ write.csv(
 
 # Tabela 5: parcela exposta por tipo de instituição financeira (limiar P75)
 # participacao: fatia do crédito total de 2013–2023 que vai para cada tipo de instituição
-# parcela_rel e parcela_abs: parte do crédito do tipo de instituição que foi para município-ano expostos
+# parcela_rel e parcela_abs: parte do crédito do tipo de instituição que foi para municípios-ano expostos
 
 tabela_instituicao <- credito_quebras |>
   dplyr::group_by(tipo_instituicao) |>
@@ -156,7 +156,7 @@ write.csv(
 
 # Tabela 6: parcela exposta por atividade, agrícola ou pecuária (limiar P75)
 # participacao: fatia do crédito total de 2013–2023 que vai para cada atividade
-# parcela_rel e parcela_abs: parte do crédito da atividade que foi para município-ano expostos
+# parcela_rel e parcela_abs: parte do crédito da atividade que foi para municípios-ano expostos
 
 tabela_atividade <- credito_quebras |>
   dplyr::group_by(atividade) |>
@@ -218,7 +218,7 @@ write.csv(
 )
 
 # Gráfico 1: evolução anual da parcela exposta (limiar P75)
-# a linha tracejada é a proporção de município-ano expostos na medida relativa:
+# a linha tracejada é a proporção de municípios expostos na medida relativa:
 # a referência para avaliar se o crédito está concentrado nos municípios expostos
 
 grafico_evolucao <- ggplot2::ggplot(tabela_evolucao, ggplot2::aes(x = ano)) +

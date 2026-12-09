@@ -1,6 +1,6 @@
--- Consultas de verificação executadas no console do BigQuery em 03/12/2026.
+-- Consultas de verificação executadas no console do BigQuery em 03 e 04/12/2026.
 -- Sustentam as afirmações registradas em docs/decisoes.md.
--- Projeto de faturamento: credito-rural-case. Fonte dos dados: projeto público basedosdados.
+-- Projeto de faturamento: o projeto do Google Cloud de quem executa (GCP_PROJECT). Fonte dos dados: projeto público basedosdados.
 
 
 -- 1. Número de municípios da Amazônia Legal
@@ -124,7 +124,7 @@ ORDER BY valor_total DESC;
 
 
 -- 14. Crédito por município da Amazônia Legal, 2020
--- Resultado: 727 municípios com ao menos uma operação (de 773)
+-- Resultado: 727 municípios com ao menos uma operação (de 773; antes da exclusão de Boa Esperança do Norte)
 SELECT
   c.id_municipio,
   SUM(o.valor_parcela_credito) AS valor_total,
@@ -143,7 +143,7 @@ ORDER BY valor_total DESC;
 
 
 -- 15. Crédito por município-ano da Amazônia Legal, 2013-2023 (base do script 02)
--- Resultado: 8.139 linhas de município-ano (máximo possível: 773 x 11 = 8.503)
+-- Resultado: 8.139 linhas de município-ano (máximo possível: 773 x 11 = 8.503; antes da exclusão de Boa Esperança do Norte)
 SELECT
   o.ano_emissao AS ano,
   c.id_municipio,

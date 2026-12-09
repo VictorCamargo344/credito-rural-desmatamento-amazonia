@@ -1,5 +1,5 @@
 # 04_base_analitica.R
-# Junta crédito e desmatamento por município-ano e marca os município-ano expostos.
+# Junta crédito e desmatamento por município-ano e marca os municípios-ano expostos.
 # Entradas: data/processed/credito_mun_ano.rds (script 02)
 #           data/processed/desmatamento_mun_ano.rds (script 03)
 # Saída:    data/processed/base_analitica.rds
@@ -32,12 +32,12 @@ base_analitica <- base_analitica |>
   )
 
 # Limiares de exposição: percentil 75 de cada medida, calculado uma única vez
-# com todos os município-ano de 2013–2023 e aplicado como régua fixa ao período
+# com todos os municípios-ano de 2013–2023 e aplicado como régua fixa ao período
 
 limiar_rel <- unname(quantile(base_analitica$desmatamento_rel_3a, 0.75))
 limiar_abs <- unname(quantile(base_analitica$desmatamento_media_3a, 0.75))
 
-# Marca os município-ano expostos: acima do limiar em cada medida
+# Marca os municípios-ano expostos: acima do limiar em cada medida
 # principal: relativa à área; alternativa: absoluta (km²)
 
 base_analitica <- base_analitica |>
@@ -47,7 +47,7 @@ base_analitica <- base_analitica |>
   )
 
 # Conferência: marcação sem valores ausentes; por construção, cerca de 25%
-# dos município-ano ficam acima do percentil 75 de cada medida
+# dos municípios-ano ficam acima do percentil 75 de cada medida
 
 stopifnot(
   !anyNA(base_analitica$exposto_rel),

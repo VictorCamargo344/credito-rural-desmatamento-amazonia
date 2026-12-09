@@ -53,9 +53,9 @@ O `run_all.R` executa os scripts abaixo nesta ordem, cada um em ambiente isolado
 | Script | O que faz | Entrada | Saída |
 |---|---|---|---|
 | `01_municipios_amazonia.R` | Lista dos 772 municípios da Amazônia Legal | BigQuery (IBGE) | `municipios_amazonia.rds` |
-| `02_credito_municipio_ano.R` | Crédito por município-ano, com zeros para município-ano sem operação | BigQuery (Sicor) + script 01 | `credito_mun_ano.rds` |
+| `02_credito_municipio_ano.R` | Crédito por município-ano, com zeros para municípios-ano sem operação | BigQuery (Sicor) + script 01 | `credito_mun_ano.rds` |
 | `03_desmatamento_municipio_ano.R` | Desmatamento anual e média de 3 anos por município | BigQuery (Prodes) + script 01 | `desmatamento_mun_ano.rds` |
-| `04_base_analitica.R` | Junta crédito e desmatamento e marca os município-ano expostos | scripts 02 e 03 | `base_analitica.rds` |
+| `04_base_analitica.R` | Junta crédito e desmatamento e marca os municípios-ano expostos | scripts 02 e 03 | `base_analitica.rds` |
 | `05_credito_quebras.R` | Crédito por finalidade, atividade, porte e tipo de instituição | BigQuery (Sicor) + scripts 01 e 02 | `credito_quebras.rds` |
 | `06_resultados.R` | Tabelas e gráficos de resultados, incluindo o confronto com a CPI | scripts 04 e 05 | `outputs/` |
 | `07_estimacao.R` | Regressões em painel com efeitos fixos | script 04 | `outputs/tabela_estimacao.csv` |
@@ -63,19 +63,19 @@ O `run_all.R` executa os scripts abaixo nesta ordem, cada um em ambiente isolado
 ## Estrutura do repositório
 
 ```
-├── run_all.R                    # executa o projeto inteiro
-├── scripts/                     # scripts de 01 a 07
-├── outputs/                     # tabelas e gráficos
+├── run_all.R                     # executa o projeto inteiro
+├── scripts/                      # scripts de 01 a 07
+├── outputs/                      # tabelas e gráficos
 ├── docs/
-│   ├── decisoes.md              # registro de decisões metodológicas e verificações
-│   ├── consultas_verificacao.sql# consultas SQL que sustentam as verificações
-│   └── dicionario_dados.md      # dicionário da base analítica
-├── paper/                       # policy paper (PDF)
-├── data/                        # dados gerados pelo código (não versionados)
-├── apresentacao.pdf             # slides da apresentação
-├── USO_DE_IA.md                 # registro do uso de inteligência artificial
-├── renv.lock                    # ambiente declarado (versões dos pacotes)
-└── .Renviron.example            # modelo do arquivo de configuração do Google Cloud
+│   ├── decisoes.md               # registro de decisões metodológicas e verificações
+│   ├── consultas_verificacao.sql # consultas SQL que sustentam as verificações
+│   └── dicionario_dados.md       # dicionário da base analítica
+├── paper/                        # policy paper (PDF)
+├── data/                         # dados gerados pelo código (não versionados)
+├── apresentacao.pdf              # slides da apresentação
+├── USO_DE_IA.md                  # registro do uso de inteligência artificial
+├── renv.lock                     # ambiente declarado (versões dos pacotes)
+└── .Renviron.example             # modelo do arquivo de configuração do Google Cloud
 ```
 
 ## Dados
@@ -93,7 +93,7 @@ Nenhum dado bruto é armazenado no repositório: o código consulta as fontes di
 
 O registro completo, com justificativas e verificações, está em `docs/decisoes.md`.
 
-- **Universo:** crédito rural com recursos públicos ou controlados. É o único universo do Sicor em que o município da operação é observado; o crédito com recursos livres fica de fora.
+- **Universo:** crédito rural com recursos públicos ou controlados. Entre as tabelas do Sicor na Base dos Dados, é o único conjunto em que o município da operação aparece; o crédito com recursos livres fica de fora.
 - **Unidade:** município-ano, 772 municípios × 11 anos.
 - **Desmatamento recente:** média do desmatamento anual do Prodes nos 3 anos até o ano do crédito, somando todos os biomas do município.
 - **Exposição:** município-ano com desmatamento recente acima do percentil 75, calculado uma vez para todo o período. Medida principal relativa à área do município; alternativa em km²; sensibilidade com P50 e P90.

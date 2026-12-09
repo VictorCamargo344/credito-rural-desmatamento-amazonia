@@ -5,6 +5,9 @@
 #           data/processed/credito_mun_ano.rds (gerado por 02_credito_municipio_ano.R)
 # Saída:    data/processed/credito_quebras.rds
 
+# Conexão com BigQuery
+# project: projeto que contém os dados; billing: projeto que paga a consulta
+
 con <- DBI::dbConnect(
   bigrquery::bigquery(),
   project = "basedosdados",
