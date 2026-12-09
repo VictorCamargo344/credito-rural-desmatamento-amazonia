@@ -7,7 +7,7 @@ Este arquivo registra como usei inteligência artificial (IA) neste projeto: em 
 - **Claude (Anthropic)**, em conversa contínua ao longo do projeto.
 - **Outro assistente de IA**, uma única vez, para redigir parte de um parágrafo do paper (seção 3.5; detalhes abaixo).
 
-Usei a IA como **mentor técnico**: ela explicava conceitos, propunha caminhos e revisava meu código; eu escrevia o código, executava as consultas e tomava as decisões. A IA não tinha acesso aos dados: todas as consultas ao BigQuery e todas as execuções em R foram feitas por mim, e a IA trabalhava sobre os resultados que eu enviava.
+Usei a IA como mentor técnico: ela explicava conceitos, propunha caminhos e revisava meu código; eu escrevia o código, executava as consultas e tomava as decisões. A IA não tinha acesso aos dados: todas as consultas ao BigQuery e todas as execuções em R foram feitas por mim, e a IA trabalhava sobre os resultados que eu enviava e sobre as saídas versionadas no repositório público.
 
 ## Em quais etapas
 
@@ -17,15 +17,16 @@ Usei a IA como **mentor técnico**: ela explicava conceitos, propunha caminhos e
 | Acesso aos dados | Orientar a configuração do Google Cloud, do BigQuery e da conexão no R (`bigrquery`, `DBI`, `.Renviron`) |
 | Exploração das tabelas | Ajudar a ler esquemas e descrições das tabelas do Sicor e do Prodes e a formular as verificações |
 | SQL | Explicar conceitos (`JOIN`, `GROUP BY`, `COUNT(DISTINCT)`, partições) e revisar as consultas que eu escrevia |
-| Código em R | Fornecer esqueletos com lacunas que eu preenchia, explicar funções (`lag`, `case_when`, `left_join`, `fixest`) e revisar cada trecho antes da execução |
+| Código em R | Em parte dos scripts, fornecer esqueletos com lacunas que eu preenchia; nos demais, revisar código que eu já trazia pronto; em ambos os casos, explicar funções (`lag`, `case_when`, `left_join`, `fixest`) e revisar cada trecho antes da execução |
 | Decisões metodológicas | Discutir alternativas (universo, biomas, medida e limiar de exposição, janela, especificação da regressão), com prós e contras; a escolha final foi minha em cada caso |
 | Interpretação | Discutir a leitura dos resultados e os limites da interpretação, em especial o caráter não causal |
 | Documentação | Redigir versões iniciais do `decisoes.md`, do `consultas_verificacao.sql`, do dicionário de dados e do README, a partir das decisões e verificações feitas; revisei cada uma |
 | Auditoria do repositório | Conferir, a meu pedido, o repositório no GitHub após cada etapa (arquivos, versões, `renv.lock`, saídas) |
 | Policy paper: estrutura | Propor o roteiro do paper (seções, o que cada uma deve conter e os números de cada resultado) |
-| Policy paper: redação | Redigir a primeira versão da metodologia e do resumo, que reescrevi com minhas palavras; nas demais seções (introdução, resultados e recomendações), o texto partiu de mim, e a IA revisou parágrafo por parágrafo, conferindo cada número contra as tabelas e propondo correções de redação |
+| Policy paper: redação | Redigir a primeira versão da metodologia, do resumo e das recomendações, que reescrevi ou adaptei, corrigindo algumas coisas; na introdução e nos resultados, o texto partiu de mim e a IA revisou parágrafo por parágrafo, conferindo os números e propondo correções de redação e de conteúdo, algumas extensas (seções 3.3 e 3.4) |
 | Policy paper: limitações | Escritas por mim; a IA apontou problemas de lógica e de redação sem reescrever o conteúdo |
 | Policy paper: referências e formatação | Verificar autores, títulos e dados de publicação das referências; ajustar a formatação do documento (espaçamento, tamanho das figuras) sem alterar o texto |
+| Apresentação | Montar a primeira versão dos slides (estrutura, textos curtos e gráficos) a partir do paper; ajustei o conteúdo e o visual ao meu estilo (títulos, capa, logo) e a IA padronizou as posições dos elementos a meu pedido |
 
 ## O que aceitei sem alteração (após verificar)
 
@@ -33,7 +34,7 @@ Usei a IA como **mentor técnico**: ela explicava conceitos, propunha caminhos e
 - A **padronização de comentários e cabeçalhos** dos scripts: o código era meu, e a IA reorganizou os comentários para explicar o porquê de cada etapa.
 - As **versões iniciais da documentação**, depois de conferir cada número contra os resultados que eu mesmo tinha obtido.
 
-Nenhum número foi aceito sem conferência: todos os valores deste projeto vêm de consultas e scripts que executei.
+Nenhum número foi aceito sem conferência: todos os valores vêm de consultas e scripts que executei ou de contas simples sobre essas saídas (como os 84,7% do crédito exposto), que conferi.
 
 ## O que foi corrigido
 
@@ -50,7 +51,7 @@ Nenhum número foi aceito sem conferência: todos os valores deste projeto vêm 
 
 - A proposta inicial de **cinco grupos de instituição financeira** foi reduzida para quatro quando os dados mostraram que os bancos de desenvolvimento apareciam em apenas 2 linhas do universo.
 
-**Erros meus apontados na revisão:** a IA também identificou erros no meu código antes ou depois da execução, como um `=` no lugar de `==` em uma checagem, a medida de desmatamento usada no lugar da marcação de exposição dentro de um filtro, um `+` faltando num gráfico e tabelas salvas com o conteúdo errado após copiar e colar um bloco. Em todos os casos, entendi o erro e corrigi o código.
+**Erros meus apontados na revisão:** a IA também identificou erros no meu código antes ou depois da execução, como um `=` no lugar de `==` em uma checagem, a medida de desmatamento usada no lugar da marcação de exposição dentro de um filtro e um `+` faltando em um gráfico. Em todos os casos, entendi o erro e corrigi o código.
 
 **Uso do outro assistente de IA:** na seção 3.5 do paper (estimação), usei outro assistente para redigir as frases sobre as especificações alternativas e a ressalva causal. Conferi os números contra a `tabela_estimacao.csv` e submeti o trecho à revisão. Uma frase foi removida por ser imprecisa: afirmava que a associação persistia "também" dentro dos municípios, quando o modelo com efeito fixo de município usa apenas a variação dentro de cada município.
 

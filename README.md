@@ -6,9 +6,11 @@ Análise descritiva da exposição do crédito rural na Amazônia Legal (2013–
 
 A análise é **descritiva**: mede onde o crédito esteve em relação ao desmatamento, não o efeito causal de um sobre o outro.
 
+**Entregáveis:** [policy paper](paper/policy_paper.pdf) · [apresentação](apresentacao.pdf)
+
 ## Principais resultados
 
-- **28,8%** do crédito com recursos públicos ou controlados de 2013–2023 foi para município-ano com desmatamento recente intenso (definição principal: desmatamento médio de 3 anos, relativo à área do município, acima do percentil 75). Pela definição alternativa (desmatamento absoluto em km²), **47,6%**. Em ambas, acima da parcela de município-ano expostos (cerca de 25% por construção).
+- **28,8%** do crédito com recursos públicos ou controlados de 2013–2023 foi para municípios-ano com desmatamento recente intenso (definição principal: desmatamento médio de 3 anos, relativo à área do município, acima do percentil 75). Pela definição alternativa (desmatamento absoluto em km²), **47,6%**. Em ambas, acima da parcela de municípios-ano expostos (cerca de 25% por construção).
 - A parcela exposta pela definição principal **cresceu** de 24% (2013) para 34% (2022–2023), mais rápido que a proporção de municípios expostos.
 - **Bancos públicos** concentram 76% do crédito e são o tipo de instituição mais exposto (32,0%, contra 20,2% dos bancos privados e 16,6% das cooperativas). Por porte, a exposição relativa é maior entre pequenos produtores (32,4%) do que entre grandes (26,1%).
 - Em 2020–2023, a parcela exposta é de 31,7% (relativa) e 48,4% (absoluta), contra 36% da referência da CPI, que mede outra coisa (crédito subsidiado, no nível do imóvel). As diferenças estão em `docs/decisoes.md`.
@@ -99,7 +101,15 @@ O registro completo, com justificativas e verificações, está em `docs/decisoe
 
 ## Limitações
 
-<!-- Seção escrita pelo candidato. -->
+O estudo feito é descritivo e a estimação identifica associações condicionais, e não efeitos causais, pois não há fonte de variação exógena que permita atribuir mudanças no desmatamento ao crédito nem afirmar que o desmatamento atrai crédito. Além disso, como o estudo é feito em escala municipal, não é possível identificar se quem recebeu o crédito é quem está desmatando.
+
+O estudo também se restringe ao crédito com recursos públicos ou controlados, pois é nesse conjunto que a fonte utilizada disponibiliza o município da operação, e as operações com recursos livres ficam fora da análise.
+
+O Prodes não diferencia o desmatamento legal do ilegal. Esse fato interfere mais no Cerrado, pois a legislação permite uma reserva legal menor em áreas desse bioma quando comparado com a floresta amazônica, então o desmatamento legal nessas áreas pode ser maior. Portanto, estar exposto não significa que o desmatamento do município tenha sido ilegal.
+
+O limiar P75 é relativo aos municípios da região, então identifica os territórios com maior intensidade de desmatamento entre os municípios estudados e não segue um padrão definido por critérios externos, ou seja, ser exposto não indica, por si só, um nível de desmatamento inaceitável.
+
+Por fim, 21 municípios maranhenses parcialmente inseridos na Amazônia Legal foram considerados integralmente, seguindo a convenção do IBGE. A série do Cerrado é bienal antes de 2013; por isso, as janelas de três anos referentes a 2013 e 2014 incorporam a distribuição do incremento de 2011–2012. Além disso, os valores monetários são nominais e não devem ser interpretados como crescimento real do crédito.
 
 ## Documentação
 
